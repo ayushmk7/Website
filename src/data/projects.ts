@@ -1,3 +1,5 @@
+import { hackathons } from './work';
+
 export interface Project {
   title: string;
   description: string;
@@ -140,8 +142,8 @@ export const projects: Project[] = [
   },
   {
     title: "Portfolio Website",
-    description: "The site you're reading, built with Astro and React.",
-    tags: ["Astro", "React", "TypeScript", "TailwindCSS"],
+    description: "The site you're reading, built with Astro and TypeScript.",
+    tags: ["Astro", "TypeScript", "TailwindCSS"],
     websiteUrl: "https://ayushmadhav.com",
     githubUrl: "https://github.com/ayushmk7/Website"
   },
@@ -189,3 +191,20 @@ export const projects: Project[] = [
     githubUrl: "https://github.com/jaseci-labs/Jaseci-Marketing-Agent-Studio"
   }
 ];
+
+// Hackathon projects already have their own section on both pages.
+const featuredTitles = ['MK-OSINT', 'NASA SUITS Challenge', 'Internship Tracker', 'Jac ML Studio'];
+
+export function projectGroups(extraTitles: string[] = []) {
+  const titles = [...featuredTitles, ...extraTitles];
+  if (new Set(titles).size !== titles.length) throw new Error('Duplicate featured project title');
+
+  const visible = projects.filter((project) => !hackathons.some((entry) => entry.project === project.title));
+  const featured = titles.map((title) => {
+    const project = visible.find((p) => p.title === title);
+    if (!project) throw new Error(`Featured project "${title}" is missing or listed under Hackathons`);
+    return project;
+  });
+  const rest = visible.filter((p) => !titles.includes(p.title));
+  return { featured, rest };
+}

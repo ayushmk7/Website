@@ -1,4 +1,3 @@
-
 export interface Hackathon {
   event: string;
   organizer: string;
@@ -89,7 +88,6 @@ export interface Experience {
   bullets: string[];
 }
 
-// Full picture from the LinkedIn profile. The v1 site only showed a fraction of this.
 export const experience: Experience[] = [
   {
     company: "University of Michigan, College of Engineering",
