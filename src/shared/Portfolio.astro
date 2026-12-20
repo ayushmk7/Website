@@ -445,10 +445,11 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   }
   @media screen {
     .card, .reader {
-      border: 1px solid white; box-shadow: 0 0 5px #0002;
+      border: 1px solid white;
       -webkit-backdrop-filter: blur(.8px);
       backdrop-filter: blur(.8px);
     }
+    .reader { box-shadow: 0 0 5px #0002; }
   }
   .reader {
     width: min(42rem, 100% - 20px); max-height: calc(100dvh - 32px);
