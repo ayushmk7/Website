@@ -96,13 +96,13 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
           <svg class="rim" aria-hidden="true">
             <mask id={`${id}-glass`} maskUnits="userSpaceOnUse" x="0" y="0" width="200%" height="200%">
               <rect x="48" y="48" width="100%" height="100%" fill="white" />
-              <use href={`#${id}-fan`} x="48" y="48" fill="white" />
+              <use href={`#${id}-fan`} transform="translate(48 48)" fill="white" />
             </mask>
             <mask id={`${id}-rim`}>
               <rect width="100%" height="100%" fill="white" />
               <g id={`${id}-fan`}>
                 {previewOffsets.slice(0, cards.length).map(offset => (
-                  <rect class="cutout" x="50%" y="1" width="96" height="160" style={previewStyle(offset)} />
+                  <rect class="cutout" x="-48" y="-80" width="96" height="160" style={previewStyle(offset)} />
                 ))}
               </g>
               <rect class="pocket" width="100%" height="113" fill="white" />
@@ -376,7 +376,8 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .folder:focus-visible .lid { outline: 3px solid currentColor; }
   .rim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
   .rim > rect { rx: var(--mk-outer-radius); stroke: white; stroke-opacity: .65; }
-  .cutout { transform-box: fill-box; transform-origin: center; translate: -48px 0; }
+  /* Center each mask at the SVG origin so Firefox rotates it with its preview. */
+  .cutout { translate: 50% 81px; }
   .pocket { y: calc(100% - 1px - var(--pocket-height)); }
   .rim rect, .rim use, .lid, .preview, .previews {
     transition-property: transform, clip-path, y;
@@ -384,7 +385,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     transition-timing-function: cubic-bezier(.16,1,.3,1);
   }
   .previews { position: absolute; inset: 0; clip-path: inset(-48px -48px var(--pocket-height)); }
-  .rim use { clip-path: xywh(0 0 384px calc(271px - var(--pocket-height))); }
+  .rim use { clip-path: inset(-48px -48px calc(var(--pocket-height) + 1px)) view-box; }
   .preview {
     position: absolute; top: 0; left: calc(50% - 48px); width: 96px; height: 160px; padding: 12px;
     border: 1px solid var(--mk-line); border-radius: 3px; overflow: hidden;
