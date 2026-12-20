@@ -12,7 +12,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={metaDescription} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{name}</title>
     <link rel="canonical" href={canonical} />
     <meta property="og:url" content={canonical} />
@@ -25,17 +25,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image:alt" content={`${profile.name}, ${profile.headline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={ogImage} />
-    <slot name="head" />
+    <meta name="theme-color" content="#08369a" />
+    <link rel="preload" href="/fonts/AlloVariableFriendly.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/Oswald-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <Analytics />
-    <script is:inline>
-      // Apply the saved or system theme before the first paint.
-      let theme;
-      try { theme = localStorage.getItem('theme'); } catch {}
-      const dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      document.documentElement.classList.toggle('dark', dark);
-    </script>
   </head>
   <body>
+    <a href="#content" class="skip">Skip to content</a>
     <slot />
     <span class="sr-only" role="status" id="copy-status"></span>
     <script>
@@ -64,6 +60,122 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 </html>
 
 <style is:global>
+  @font-face {
+    font-family: 'Allo Variable Friendly';
+    src: url('/fonts/AlloVariableFriendly.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: Oswald;
+    src: url('/fonts/Oswald-Regular.woff2') format('woff2');
+    font-display: swap;
+  }
+
+  :root {
+    color-scheme: dark;
+    --mk-bg: #08369a;
+    --mk-surface: #082c82;
+    --mk-fg: #fff6df;
+    --mk-muted: #ebf1ff;
+    --mk-line: #9bb7ef;
+    --action: white;
+    --action-text: var(--mk-bg);
+    --button-radius: 3px;
+    --heading-weight: 400;
+    --mk-outer-radius: 4px;
+    --mk-inner-radius: 2px;
+    --mk-inset-gap: 8px;
+    --display: Oswald, 'Arial Narrow', sans-serif;
+    --gutter: 32px;
+    font-family: 'Allo Variable Friendly', system-ui, sans-serif;
+    font-synthesis: none;
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+  }
+  body {
+    color: var(--mk-fg); line-height: 1.6;
+    background: url('/grain.webp') var(--mk-bg);
+    background-blend-mode: soft-light;
+  }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: linear-gradient(115deg, transparent 27%, #66beff30 50%, transparent 73%);
+      animation: sweep 12s ease-in-out infinite alternate;
+    }
+    @keyframes sweep { from { transform: translateX(-50%); } to { transform: translateX(50%); } }
+  }
+  .wrap { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+  h1, h2 { font-family: var(--display); font-weight: var(--heading-weight); text-wrap: pretty; }
+  h2 { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.1; letter-spacing: -0.01em; }
+  h3 { font-weight: 750; font-size: 1.375rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .sections { display: grid; gap: 112px; padding-block: 80px 112px; }
+  .sections > * { min-width: 0; }
+  .skip {
+    position: fixed; top: 8px; left: 8px; z-index: 1002; transform: translateY(-160%);
+    padding: 12px 20px; border-radius: var(--button-radius); background: var(--action); color: var(--action-text);
+  }
+  .skip:focus { transform: none; }
+
+  /* Shared controls */
+  a, button, summary {
+    transition: color 120ms, background-color 120ms, border-color 120ms, transform 100ms;
+    touch-action: manipulation;
+  }
+  :focus-visible { outline: 3px solid var(--mk-fg); outline-offset: 4px; }
+  .text-link { color: var(--mk-fg); font-weight: 700; text-underline-offset: 4px; }
+  .text-link:hover { text-decoration: underline; }
+  .actions, .socials { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .pill, .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 0.875rem; font-weight: 700; line-height: 1.4; min-height: 44px;
+    border-radius: var(--button-radius); cursor: pointer;
+  }
+  .pill {
+    padding: 10px 24px; border: 1px solid currentColor;
+    font: var(--heading-weight) 1rem/1.25 var(--display); text-transform: uppercase; letter-spacing: .025em;
+  }
+  .primary { background: var(--action); border-color: var(--action); color: var(--action-text); }
+  .icon-btn { width: 44px; position: relative; }
+  .socials { gap: 4px; }
   .copy-done, [data-done] .copy-idle { display: none; }
   [data-done] .copy-done { display: inline-flex; }
+  .icon-btn[data-done]::after {
+    content: 'Copied'; position: absolute; top: calc(100% - 4px);
+    left: 50%; transform: translateX(-50%); white-space: nowrap;
+    font-size: .75rem; font-weight: 600; text-shadow: 0 1px 4px var(--mk-bg);
+    pointer-events: none;
+  }
+  :is(.pill, .icon-btn):active { transform: scale(0.97); }
+
+  @media (max-width: 960px) { :root { --gutter: 24px; } }
+  @media (max-width: 840px) {
+    :root { --gutter: 20px; }
+    .sections { gap: 80px; padding-block: 48px 80px; }
+  }
+  @media (max-width: 600px) {
+    .pill { padding-inline: 16px; }
+  }
+  @media (max-width: 420px) { :root { --gutter: 16px; } }
+  @media (max-height: 540px) { :root { scroll-padding-top: 16px; } }
+  @media (prefers-reduced-motion: reduce) {
+    :root { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  @media (prefers-contrast: more) {
+    :root { --mk-muted: var(--mk-fg); --mk-line: var(--mk-fg); }
+  }
+  @media (forced-colors: active) {
+    :focus-visible { outline-color: Highlight; }
+    .pill { border-color: ButtonText; }
+  }
+  @media print {
+    :root { color-scheme: light; --mk-fg: black; --mk-muted: black; --mk-bg: white; --mk-surface: white; }
+    body { background-image: none; }
+    .skip, .socials { display: none; }
+    .sections { display: block; padding: 0; }
+    .sections > * { margin-top: 32px; }
+  }
 </style>

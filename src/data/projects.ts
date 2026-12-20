@@ -192,19 +192,21 @@ export const projects: Project[] = [
   }
 ];
 
-// Hackathon projects already have their own section on both pages.
-const featuredTitles = ['MK-OSINT', 'NASA SUITS Challenge', 'Internship Tracker', 'Jac ML Studio'];
+// Hackathon projects already have their own section in the portfolio.
+const featuredTitles = [
+  'MK-OSINT', 'NASA SUITS Challenge', 'Internship Tracker', 'Jac ML Studio',
+  'Inferno', 'NightShift', 'Domain Portfolio Manager', 'Virgule',
+];
 
-export function projectGroups(extraTitles: string[] = []) {
-  const titles = [...featuredTitles, ...extraTitles];
-  if (new Set(titles).size !== titles.length) throw new Error('Duplicate featured project title');
+export function portfolioProjects() {
+  if (new Set(featuredTitles).size !== featuredTitles.length) throw new Error('Duplicate featured project title');
 
   const visible = projects.filter((project) => !hackathons.some((entry) => entry.project === project.title));
-  const featured = titles.map((title) => {
+  const featured = featuredTitles.map((title) => {
     const project = visible.find((p) => p.title === title);
     if (!project) throw new Error(`Featured project "${title}" is missing or listed under Hackathons`);
     return project;
   });
-  const rest = visible.filter((p) => !titles.includes(p.title));
-  return { featured, rest };
+  const rest = visible.filter((p) => !featuredTitles.includes(p.title));
+  return [...featured, ...rest];
 }
