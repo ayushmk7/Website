@@ -1,5 +1,6 @@
 export interface Hackathon {
   event: string;
+  previewTitle?: string;
   organizer: string;
   date: string;
   placement: string;          // headline result
@@ -24,6 +25,7 @@ export const hackathons: Hackathon[] = [
   },
   {
     event: "Red Bull Kappa Theta Pi Hackathon",
+    previewTitle: "Red Bull KTP",
     organizer: "Kappa Theta Pi, University of Michigan",
     date: "Mar 2026",
     placement: "1st Overall, Education Track",
@@ -45,6 +47,7 @@ export const hackathons: Hackathon[] = [
   },
   {
     event: "Anthropic Claude Hackathon",
+    previewTitle: "Anthropic Claude",
     organizer: "Anthropic, University of Michigan",
     date: "Nov 2025",
     placement: "Winner, Audited AI Track",
@@ -79,6 +82,7 @@ export const hackathons: Hackathon[] = [
 
 export interface Experience {
   company: string;
+  previewTitle?: string;
   role: string;
   period: string;
   location?: string;
@@ -91,6 +95,7 @@ export interface Experience {
 export const experience: Experience[] = [
   {
     company: "University of Michigan, College of Engineering",
+    previewTitle: "UMich College of Engineering",
     role: "Undergraduate Researcher (NSF POSE)",
     period: "May 2026 to Present",
     location: "Ann Arbor, MI",
@@ -120,6 +125,7 @@ export const experience: Experience[] = [
   },
   {
     company: "WolvSec, University of Michigan Cybersecurity Club",
+    previewTitle: "WolvSec",
     role: "Vice President; previously Developer and Member",
     period: "Aug 2025 to Present",
     location: "Ann Arbor, MI",

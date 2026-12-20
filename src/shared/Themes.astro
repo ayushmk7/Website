@@ -1,0 +1,186 @@
+---
+import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const themes = [
+  { id: 'cobalt', name: 'Cobalt' },
+  { id: 'aurora', name: 'Aurora' },
+  { id: 'mono', name: 'Mono' },
+];
+---
+<div class="ambience" aria-hidden="true"></div>
+<button class="theme-trigger" aria-label="Themes" type="button" popovertarget="themes">
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+    <rect x="1" y="1" width="7" height="7" rx="1" />
+    <rect x="10" y="1" width="7" height="7" rx="1" opacity=".65" />
+    <rect x="1" y="10" width="7" height="7" rx="1" opacity=".45" />
+    <rect x="10" y="10" width="7" height="7" rx="1" opacity=".85" />
+  </svg>
+  <span>Themes</span>
+  <Icon name="chevron-down" class="size-4" />
+</button>
+<div id="themes" popover="auto" role="group" aria-label="Choose a theme">
+  {themes.map(({ id, name }) => (
+    <button type="button" value={id} aria-pressed="false">
+      <span class="sample" aria-hidden="true"></span>
+      <img src={`/favicons/${id}.svg`} alt="" width="16" height="16" />
+      {name}
+      <Icon name="check" class="size-4" />
+    </button>
+  ))}
+</div>
+<ThemeToggle size="8px" />
+
+<script>
+  const menu = document.getElementById('themes')!;
+  const options = Array.from(menu.querySelectorAll('button'));
+  const root = document.documentElement;
+  const toggle = document.querySelector<HTMLInputElement>('.bb8-toggle__checkbox')!;
+  toggle.checked = root.dataset.mode === 'dark';
+  toggle.addEventListener('change', () => {
+    root.dataset.mode = toggle.checked ? 'dark' : 'light';
+    updateThemeColor();
+    try { localStorage.setItem('theme', root.dataset.mode); } catch {}
+  });
+
+  function updateThemeColor() {
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content =
+      getComputedStyle(root).getPropertyValue('--mk-bg').trim();
+  }
+
+  function selectTheme(selected: HTMLButtonElement) {
+    root.dataset.theme = selected.value;
+    document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href = `/favicons/${selected.value}.svg`;
+    for (const option of options) option.setAttribute('aria-pressed', String(option === selected));
+    updateThemeColor();
+  }
+
+  selectTheme(options.find(option => option.value === root.dataset.theme) ?? options[0]);
+  for (const option of options) {
+    option.addEventListener('click', () => {
+      selectTheme(option);
+      menu.hidePopover();
+      document.querySelector<HTMLButtonElement>('.theme-trigger')!.focus({ preventScroll: true });
+      try { localStorage.setItem('portfolio-theme', option.value); } catch {}
+    });
+  }
+</script>
+
+<style is:global>
+  .theme-trigger, #themes {
+    position: fixed; inset: 16px auto auto var(--gutter); margin: 0;
+    background: var(--mk-surface); border: 1px solid var(--mk-line); color: var(--mk-fg);
+    font: 600 .9375rem/1.2 'Allo Variable Friendly', system-ui, sans-serif;
+  }
+  .theme-trigger {
+    display: flex; align-items: center; gap: 9px; padding: 0 13px;
+    min-height: 44px; border-radius: var(--button-radius); z-index: 30;
+  }
+  .theme-trigger:has(+ #themes:popover-open) svg:last-child { transform: rotate(180deg); }
+  #themes {
+    top: 68px; width: min(504px, 100% - 2 * var(--gutter)); max-height: calc(100dvh - 84px);
+    padding: 6px; border-radius: min(14px, var(--mk-outer-radius)); overscroll-behavior: contain;
+    box-shadow: 0 12px 40px #0002;
+  }
+  #themes:popover-open { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  #themes button {
+    display: grid; grid-template-columns: 16px 1fr; align-items: center; text-align: left;
+    position: relative; gap: 6px; padding: 6px;
+    font-size: .875rem; border-radius: 3px; outline-offset: -3px;
+  }
+  #themes button[aria-pressed="true"] {
+    background-color: color-mix(in srgb, var(--mk-fg) 12%, var(--mk-surface));
+  }
+  #themes button svg {
+    position: absolute; top: 10px; right: 10px; background: var(--mk-fg); color: var(--mk-bg);
+    border-radius: 50%; padding: 2px;
+  }
+  #themes button[aria-pressed="false"] svg { visibility: hidden; }
+  .sample {
+    grid-column: 1 / -1; height: clamp(36px, 7svh, 60px); border-radius: 3px;
+    border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  }
+  [value="cobalt"] .sample { background: url('/grain.webp') center / 160px #08369a; background-blend-mode: soft-light; }
+  [value="aurora"] .sample {
+    background: linear-gradient(165deg, #062228 20%, #147662 42%, #073237 63%, #061e26);
+  }
+  [value="mono"] .sample { background: linear-gradient(115deg, #111 50%, #fafafa 50%); }
+  @media print, (scripting: none) { .theme-trigger, #themes { display: none; } }
+
+  @media screen {
+    .ambience { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+    .ambience::before, .ambience::after { position: absolute; inset: 0; }
+    :root[data-theme="cobalt"] {
+      --card-blur: .8px;
+      --lens-blur: 4.5px;
+      --lens-filter: url(#cobalt-lens);
+    }
+    :root[data-theme="mono"] {
+      --mk-bg: #000000;
+      --mk-surface: #151515;
+      --mk-fg: #fafafa;
+      --mk-muted: #dedede;
+      --mk-line: #929292;
+      --action: var(--mk-fg);
+      --card-blur: 18px;
+      --lens-blur: 18px;
+      --lens-filter: blur(var(--lens-blur));
+      --glass-edge: #ffffff66;
+      --frost: linear-gradient(135deg, #ffffff21, #ffffff0a);
+    }
+    :root[data-theme="mono"][data-mode="light"] {
+      color-scheme: light;
+      --mk-bg: #ffffff;
+      --mk-surface: #fafafa;
+      --mk-fg: #101010;
+      --mk-muted: #373737;
+      --mk-line: #717171;
+      --glass-edge: #00000060;
+      --frost: linear-gradient(135deg, #ffffffcc, #0000000d);
+    }
+    [data-theme="mono"] body { background-image: none; }
+    [data-theme="mono"] :is(.lens, .card, .reader) {
+      background: var(--frost);
+      box-shadow: 0 6px 24px #00000010, inset 0 1px #ffffff26;
+    }
+    [data-theme="mono"] :is(.pill.lens, .folder-glass),
+    [data-theme="mono"][data-mode="dark"] #contact { background: var(--mk-surface); }
+    :root[data-theme="aurora"] {
+      --mk-bg: #06262c;
+      --mk-surface: #082f35;
+      --mk-fg: #effff8;
+      --mk-muted: #c6ece3;
+      --mk-line: #68a59d;
+      --action: #b7ffe1;
+    }
+    [data-theme="aurora"] .ambience {
+      background: radial-gradient(ellipse 90% 42% at 82% -6%, #11af805e, transparent),
+        radial-gradient(ellipse 80% 50% at 0 100%, #14748766, transparent);
+    }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-theme="cobalt"] .ambience::before {
+      content: ''; background: linear-gradient(115deg, transparent 27%, #66beff30 50%, transparent 73%);
+      animation: sweep 12s ease-in-out infinite alternate;
+    }
+    @keyframes sweep { from { transform: translateX(-50%); } to { transform: translateX(50%); } }
+
+    [data-theme="aurora"] .ambience::before, [data-theme="aurora"] .ambience::after {
+      content: ''; inset: -30%;
+      background: radial-gradient(ellipse 65% 33% at 50% 12%, transparent 53%, #26e7953b 76%, transparent);
+      animation: aurora 13s ease-in-out infinite alternate;
+    }
+    [data-theme="aurora"] .ambience::after { rotate: 180deg; animation-delay: -8s; animation-duration: 17s; }
+    @keyframes aurora {
+      from { transform: rotate(-16deg) translateY(-3%); }
+      to { transform: rotate(13deg) translateY(8%) scaleX(1.35); }
+    }
+  }
+
+  @media screen and (max-height: 540px) {
+    .theme-trigger { top: 6px; width: 44px; padding: 0 12px; }
+    .theme-trigger span, .theme-trigger svg:last-child { display: none; }
+    #themes { top: 56px; max-height: calc(100dvh - 64px); }
+  }
+</style>

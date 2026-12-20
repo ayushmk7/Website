@@ -1,0 +1,596 @@
+---
+import Icon from './Icon.astro';
+import { articles } from '../data/articles';
+import { profile, skillGroups } from '../data/profile';
+import { projects, portfolioProjects } from '../data/projects';
+import { experience, hackathons } from '../data/work';
+
+interface Card {
+  title: string;
+  previewTitle?: string;
+  subtitle: string;
+  meta?: string;
+  organizer?: string;
+  description?: string;
+  bullets?: string[];
+  tags?: string[];
+  website?: string;
+  repo?: string;
+  image?: string;
+}
+
+const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
+  {
+    id: 'projects',
+    title: 'Projects',
+    noun: 'project',
+    cards: portfolioProjects().map((project) => ({
+      title: project.title,
+      subtitle: project.tags.slice(0, 3).join(' · '),
+      description: project.description,
+      tags: project.tags,
+      website: project.websiteUrl,
+      repo: project.githubUrl,
+    })),
+  },
+  {
+    id: 'experience',
+    title: 'Experience',
+    noun: 'role',
+    cards: experience.map((job) => ({
+      title: job.company,
+      previewTitle: job.previewTitle,
+      subtitle: job.role,
+      meta: [job.kind, job.badge, job.location, job.period.replace(/\s+to\s+/g, ' – ')].filter(Boolean).join(' · '),
+      bullets: job.bullets,
+      website: job.url,
+    })),
+  },
+  {
+    id: 'hackathons',
+    title: 'Hackathons',
+    noun: 'event',
+    cards: hackathons.map((entry) => ({
+      title: entry.event,
+      previewTitle: entry.previewTitle,
+      subtitle: `${entry.project} · ${entry.date}`,
+      meta: [entry.placement, entry.prize].filter(Boolean).join(' · '),
+      organizer: entry.organizer,
+      description: entry.blurb,
+      tags: projects.find((project) => project.title === entry.project)?.tags,
+      website: entry.siteUrl,
+      repo: entry.repoUrl,
+    })),
+  },
+  {
+    id: 'skills',
+    title: 'Technical skills',
+    noun: 'group',
+    cards: skillGroups.map(({ label, previewTitle, all }) => ({
+      title: label, previewTitle,
+      subtitle: `${all.length} skills`, tags: all,
+    })),
+  },
+  { id: 'articles', title: 'Articles & mentions', noun: 'mention', cards: articles },
+];
+
+// The first card sits in front, then the others fan out on alternating sides.
+const previewOffsets = [0, -1, 1, -2, 2];
+const previewStyle = (offset: number) => ({ '--offset': offset, '--distance': Math.abs(offset) });
+
+const trimStop = (text: string) => text.replace(/\.$/, '');
+---
+<section id="portfolio" aria-labelledby="portfolio-title">
+  <header class="heading">
+    <h2 id="portfolio-title">Portfolio</h2>
+    <div class="actions">
+      <a class="text-link" href={profile.resumeHref} target="_blank" rel="noopener noreferrer">Résumé ↗</a>
+      <a class="text-link" href={profile.cvHref} target="_blank" rel="noopener noreferrer">CV ↗</a>
+    </div>
+  </header>
+  <div class="folders">
+    {sections.map(({ id, title, noun, cards }) => (
+      <div class="collection" id={id}>
+        <button type="button" class="folder" aria-haspopup="dialog" aria-controls={`${id}-dialog`} aria-expanded="false">
+          <span class="folder-glass lens" aria-hidden="true" style={`mask: url(#${id}-glass)`}></span>
+          <svg class="rim" aria-hidden="true">
+            <mask id={`${id}-glass`} maskUnits="userSpaceOnUse" x="0" y="0" width="200%" height="200%">
+              <rect x="48" y="48" width="100%" height="100%" fill="white" />
+              <use href={`#${id}-fan`} x="48" y="48" fill="white" />
+            </mask>
+            <mask id={`${id}-rim`}>
+              <rect width="100%" height="100%" fill="white" />
+              <g id={`${id}-fan`}>
+                {previewOffsets.slice(0, cards.length).map(offset => (
+                  <rect class="cutout" x="50%" y="1" width="96" height="160" style={previewStyle(offset)} />
+                ))}
+              </g>
+              <rect class="pocket" width="100%" height="113" fill="white" />
+            </mask>
+            <rect width="100%" height="100%" fill="none" stroke-width="2" mask={`url(#${id}-rim)`} />
+          </svg>
+          <span class="previews" aria-hidden="true">
+            {cards.slice(0, previewOffsets.length).map((card, i) => (
+              <span class:list={['preview', { center: i === 0, left: previewOffsets[i] < 0 }]}
+                style={previewStyle(previewOffsets[i])}>
+                <span class="preview-name">{card.previewTitle ?? card.title}</span>
+                {i === 0 && card.image && <img src={card.image} alt="" loading="lazy" />}
+              </span>
+            ))}
+          </span>
+          <span class="lid">
+            <span class="folder-title">{title}</span>
+            <span class="folder-meta">{cards.length} {noun}{cards.length === 1 ? '' : 's'}</span>
+          </span>
+        </button>
+
+        <dialog id={`${id}-dialog`} aria-labelledby={`${id}-title`}>
+          <header class="heading">
+            <h2 id={`${id}-title`}>{title}</h2>
+            <button type="button" class="icon-btn close" aria-label={`Close ${title}`} autofocus>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+          </header>
+
+          <ul class="track" id={`${id}-cards`} aria-label={title} tabindex="0">
+            {cards.map((card) => (
+              <li class="card" tabindex="0">
+                <div class="content">
+                  {card.image && <img class="cover" src={card.image} loading="lazy" alt="" />}
+                  {id === 'articles' && !card.image && <span class="cover paper" aria-hidden="true"></span>}
+                  <div class="card-header">
+                    <h3>{card.title}</h3>
+                    <p>{card.subtitle}</p>
+                  </div>
+                  <div class="body">
+                    {card.meta && <p class="meta">{card.meta}{card.organizer && <span class="organizer"> · {card.organizer}</span>}</p>}
+                    {card.description && <p>{trimStop(card.description)}</p>}
+                    {card.bullets && <ul class="bullets">{card.bullets.map((bullet) => <li>{trimStop(bullet)}</li>)}</ul>}
+                    {card.tags && <ul class="tags">{card.tags.map((tag) => <li>{tag}</li>)}</ul>}
+                  </div>
+                </div>
+                <div class="actions">
+                  <button class="pill primary more" type="button" aria-haspopup="dialog" aria-label={`Read more about ${card.title}`}>Read more</button>
+                  {card.website && (
+                    <a class="icon-btn" href={card.website}
+                      aria-label={`Visit site — ${card.title}`} title="Visit site" target="_blank" rel="noopener noreferrer">
+                      <span>{id === 'articles' ? 'View original' : 'Visit site'}</span> <Icon name="arrow-up-right" />
+                    </a>
+                  )}
+                  {card.repo && (
+                    <a class="icon-btn" href={card.repo} title="GitHub" aria-label={`${card.title} on GitHub`} target="_blank" rel="noopener noreferrer">
+                      <Icon name="github" /> <span>GitHub</span>
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div class="controls">
+            <button type="button" class="icon-btn previous" aria-label={`Previous ${noun}`} aria-controls={`${id}-cards`}>
+              <Icon name="arrow-left" />
+            </button>
+            <span class="range" aria-live="off"></span>
+            <button type="button" class="icon-btn next" aria-label={`Next ${noun}`} aria-controls={`${id}-cards`}>
+              <Icon name="arrow-left" class="size-5 rotate-180" />
+            </button>
+          </div>
+        </dialog>
+      </div>
+    ))}
+  </div>
+  <dialog class="reader" aria-labelledby="reading-title">
+    <header class="heading">
+      <button type="button" class="pill back-to-cards" autofocus><Icon name="arrow-left" /> Back</button>
+    </header>
+    <div class="reading"></div>
+  </dialog>
+</section>
+
+<script>
+  const reader = document.querySelector<HTMLDialogElement>('.reader')!;
+  const toggle = document.querySelector('.bb8-toggle')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let readerMotion: Animation | undefined;
+
+  // Only controls inside the active modal can receive clicks or keyboard focus.
+  function placeToggle() {
+    const close = document.querySelector('.collection dialog[open] .close');
+    if (reader.open) reader.querySelector('header')!.append(toggle);
+    else if (close) close.before(toggle);
+    else document.getElementById('themes')!.after(toggle);
+  }
+
+  function expandFrom(source: Element, target: HTMLElement) {
+    if (reduced.matches) return;
+    const start = source.getBoundingClientRect();
+    const end = target.getBoundingClientRect();
+    const x = start.left + start.width / 2 - end.left - end.width / 2;
+    const y = start.top + start.height / 2 - end.top - end.height / 2;
+    const scale = Math.min(start.width / end.width, start.height / end.height, 1);
+    return target.animate([
+      { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0.35 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 320, easing: 'cubic-bezier(.3,0,.2,1)' });
+  }
+
+  function closeReader() {
+    if (!readerMotion || reduced.matches) return reader.close();
+    if (readerMotion.playbackRate < 0) return;
+    readerMotion.onfinish = () => reader.close();
+    readerMotion.reverse();
+  }
+
+  reader.querySelector('.back-to-cards')!.addEventListener('click', closeReader);
+  reader.addEventListener('close', placeToggle);
+  reader.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    closeReader();
+  });
+
+  function cardRange(start: number, end: number) {
+    return start === end ? String(start) : `${start}–${end}`;
+  }
+
+  for (const collection of document.querySelectorAll<HTMLElement>('.collection')) {
+    const folder = collection.querySelector('button')!;
+    const dialog = collection.querySelector('dialog')!;
+    const track = dialog.querySelector<HTMLElement>('.track')!;
+    const cards = track.querySelectorAll<HTMLElement>('.card');
+    const previous = dialog.querySelector<HTMLButtonElement>('.previous')!;
+    const next = dialog.querySelector<HTMLButtonElement>('.next')!;
+    const range = dialog.querySelector('.range')!;
+    let timer: number;
+
+    function scheduleSlide() {
+      clearTimeout(timer);
+      const hovering = matchMedia('(hover: hover)').matches && track.matches(':hover');
+      const paused = reduced.matches || reader.open || document.hidden || hovering || track.matches(':focus-within');
+      range.setAttribute('aria-live', paused ? 'polite' : 'off');
+      if (!dialog.open || paused) return;
+      timer = window.setTimeout(() => {
+        slide(1);
+        scheduleSlide();
+      }, 6500);
+    }
+
+    for (const card of cards) {
+      const more = card.querySelector<HTMLButtonElement>('.more')!;
+      more.addEventListener('click', () => {
+        clearTimeout(timer);
+        const reading = reader.querySelector('.reading')!;
+        reading.replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
+        reading.querySelector('h3')!.id = 'reading-title';
+        reading.querySelector('.more')!.remove();
+        more.focus({ preventScroll: true });
+        reader.showModal();
+        placeToggle();
+        reader.scrollTop = 0;
+        readerMotion = expandFrom(card, reader);
+      });
+    }
+
+    let first = 0;
+    let step = 0;
+    let pending = 0;
+    let scrollTimer: number;
+
+    // Leave one card before the visible row so either arrow can cross the loop.
+    function position(index: number) {
+      first = (index + cards.length) % cards.length;
+      pending = 0;
+      const visible = Math.round(track.clientWidth / step);
+      cards.forEach((card, i) => {
+        const slot = (i - first + 1 + cards.length) % cards.length;
+        card.style.order = String(slot);
+        card.inert = slot === 0 || slot > visible;
+      });
+      track.scrollTo({ left: step, behavior: 'instant' });
+      const end = first + visible;
+      const shown = cardRange(first + 1, Math.min(end, cards.length));
+      const wrapped = end > cards.length ? `, ${cardRange(1, end - cards.length)}` : '';
+      range.textContent = `${shown}${wrapped} of ${cards.length}`;
+    }
+
+    function resize() {
+      if (!dialog.open) return;
+      step = cards[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap);
+      position(first + pending);
+    }
+
+    function slide(direction: number) {
+      if (pending) position(first + pending);
+      pending = direction;
+      track.scrollTo({ left: (1 + direction) * step });
+    }
+
+    function move(direction: number) {
+      slide(direction);
+      scheduleSlide();
+    }
+
+    folder.addEventListener('click', () => {
+      folder.setAttribute('aria-expanded', 'true');
+      dialog.showModal();
+      placeToggle();
+      first = pending = 0;
+      resize();
+      scheduleSlide();
+
+      expandFrom(folder.querySelector('.preview')!, track);
+    });
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    reduced.addEventListener('change', scheduleSlide);
+    document.addEventListener('visibilitychange', scheduleSlide);
+    reader.addEventListener('close', scheduleSlide);
+    track.addEventListener('pointerenter', scheduleSlide);
+    track.addEventListener('pointerleave', scheduleSlide);
+    track.addEventListener('pointerdown', () => clearTimeout(timer));
+    track.addEventListener('pointerup', scheduleSlide);
+    track.addEventListener('pointercancel', scheduleSlide);
+    track.addEventListener('focusin', scheduleSlide);
+    track.addEventListener('focusout', () => queueMicrotask(scheduleSlide));
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(() => {
+        if (!dialog.open) return;
+        const moved = Math.round(track.scrollLeft / step) - 1;
+        if (moved) position(first + moved);
+        pending = 0;
+      }, 90);
+    });
+    new ResizeObserver(resize).observe(track);
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    });
+
+    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      placeToggle();
+      clearTimeout(timer);
+      folder.setAttribute('aria-expanded', 'false');
+      folder.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  /* Allow the fan into the page gutters without adding horizontal scroll. */
+  #portfolio { margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: clip; }
+  .heading, .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #portfolio > .heading { flex-direction: column; }
+  .folders {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    max-width: 728px; margin: 64px auto 0; justify-items: center; gap: 64px 88px;
+  }
+  .collection { width: min(100%, 288px); }
+  .collection:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #projects { scroll-margin-top: min(144px, 22svh); }
+  @media (max-width: 840px) { #projects { scroll-margin-top: min(88px, 22svh); } }
+  .folder {
+    display: block; position: relative; width: 100%; height: 224px;
+    border: 1px solid transparent; border-radius: var(--mk-outer-radius);
+    perspective: 1200px; text-align: left; user-select: none;
+    --tilt: 0deg; --spread: 1; --raise: 0px; --zoom: 1;
+    --step: min(44px * var(--spread), 25vw - 31px);
+    --pocket-height: calc(113px * cos(var(--tilt) * 25));
+  }
+  /* One sheet of glass covers the whole fan, including the parts outside the rim. */
+  .folder-glass.lens { position: absolute; inset: -49px; pointer-events: none; border: 0; box-shadow: none; }
+  .folder:focus-visible { outline: none; }
+  .folder:focus-visible .lid { outline: 3px solid currentColor; }
+  .rim { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); pointer-events: none; }
+  .rim > rect { rx: var(--mk-outer-radius); stroke: var(--glass-edge, white); stroke-opacity: .65; }
+  .cutout { transform-box: fill-box; transform-origin: center; translate: -48px 0; }
+  .pocket { y: calc(100% - 1px - var(--pocket-height)); }
+  .rim rect, .rim use, .lid, .preview, .previews {
+    transition-property: transform, clip-path, y;
+    transition-duration: 320ms;
+    transition-timing-function: cubic-bezier(.16,1,.3,1);
+  }
+  .previews { position: absolute; inset: 0; clip-path: inset(-48px -48px var(--pocket-height)); }
+  .rim use { clip-path: xywh(0 0 384px calc(271px - var(--pocket-height))); }
+  .preview {
+    position: absolute; top: 0; left: calc(50% - 48px); width: 96px; height: 160px; padding: 12px;
+    border: 1px solid var(--mk-line); border-radius: 3px; overflow: hidden;
+  }
+  .preview, .cutout {
+    transform: translate(calc(var(--offset) * var(--step)), calc(8px * (var(--distance) - 1) - var(--raise)))
+      rotate(calc(var(--offset) * 6deg * var(--spread))) scale(calc((1.04 - .08 * var(--distance)) * var(--zoom)));
+  }
+  /* Trim overlapping edges so the outlines don't run through the names */
+  .preview:not(.center) {
+    --overlap: calc(96px - var(--step) - 6px * var(--distance) - var(--raise) / 4);
+    clip-path: inset(0 0 0 var(--overlap));
+  }
+  .preview.left { clip-path: inset(0 var(--overlap) 0 0); }
+  .preview-name { display: block; text-wrap: balance; font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .preview:not(.center) .preview-name {
+    position: absolute; top: 10px; right: 9px; writing-mode: vertical-rl; height: calc(94px - 6px * var(--distance));
+  }
+  .preview.left .preview-name { left: 9px; right: auto; transform: rotate(180deg); text-align: right; }
+  .preview img { margin-top: 8px; width: 100%; height: 38px; border-radius: 4px; object-fit: cover; }
+  .preview.center { padding-inline: 9px; }
+  .preview.center::before, .paper::before {
+    content: ''; display: block; width: 32px; height: 8px; margin-bottom: 12px;
+    border-radius: 3px; background: color-mix(in srgb, currentColor 20%, transparent);
+  }
+  .preview.center::after, .paper::after {
+    content: ''; display: block; height: 13px; margin-top: 8px; border-block: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+  }
+  .lid {
+    position: absolute; inset: auto 0 0; border-top: 1px solid currentColor; transform-origin: bottom center;
+  }
+  .folder-title, .folder-meta {
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px;
+  }
+  .folder-title { position: relative; height: 64px; font: var(--heading-weight) 1.5rem/1.25 var(--display); }
+  .folder-title::after { position: absolute; right: 8px; }
+  .folder-meta { height: 48px; border-top: 1px solid var(--mk-line); color: var(--mk-muted); font-size: 0.875rem; }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .folder:hover { --tilt: 1deg; --spread: 1.32; --raise: 8px; --zoom: 1.02; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .folder:is(:focus-visible, [aria-expanded=true]) { --tilt: 1deg; --spread: 1.32; --raise: 8px; --zoom: 1.02; }
+    .lid { transform: rotateX(calc(var(--tilt) * -25)); }
+    .folder:active { transform: scale(.98); }
+  }
+  @media (max-width: 650px) {
+    .folders { row-gap: 48px; margin-top: 48px; }
+    .heading .actions { font-size: 0.875rem; }
+  }
+
+  /* The browser handles dialog focus, Escape and an inert page behind the cards. */
+  :global(html:has(.collection dialog[open])) { overflow: hidden; }
+  dialog {
+    width: min(61rem, 100% - 32px); max-width: none; max-height: none;
+    margin: auto; padding: 0; color: var(--mk-fg);
+    overflow: visible; background: transparent;
+  }
+  @media screen {
+    .card, .reader {
+      border: 1px solid var(--glass-edge, white); box-shadow: 0 0 5px #0002;
+      -webkit-backdrop-filter: blur(var(--card-blur, 1px));
+      backdrop-filter: blur(var(--card-blur, 1px));
+    }
+  }
+  .reader {
+    width: min(42rem, 100% - 20px); max-height: calc(100dvh - 32px);
+    overflow: auto; overscroll-behavior: contain; padding: clamp(10px, 2vw, 16px);
+    border-radius: var(--mk-outer-radius);
+  }
+  .reader .heading { margin-bottom: 16px; }
+  .back-to-cards { padding: 8px 16px; }
+  .reader h3 { font-size: clamp(1.5rem, 4vw, 2rem); }
+  .reader .cover { height: auto; max-height: 32svh; }
+  .reader .body { display: grid; gap: 16px; padding: 16px; overflow-wrap: anywhere; font-size: 1.125rem; }
+  .reader .actions { justify-content: center; }
+  .reader .icon-btn { width: auto; padding-inline: 16px; border: 1px solid var(--mk-line); }
+  .card .icon-btn span { display: none; }
+  dialog h2 { font-size: 1.5rem; }
+  .range { min-width: 120px; text-align: center; min-height: 22px; font-size: 0.875rem; color: var(--mk-muted); font-variant-numeric: tabular-nums; }
+  .controls { justify-content: center; gap: 16px; }
+  .controls button, .close, .card .icon-btn { border: 1px solid var(--mk-line); }
+  @media (prefers-reduced-motion: no-preference) {
+    .controls :global(svg) { animation: nudge 2.2s ease-in-out infinite; }
+    .previous { --shift: -5px; }
+    .next { --shift: 5px; }
+    @keyframes nudge { 15% { translate: var(--shift) 0; } 30%, 100% { translate: 0; } }
+  }
+  .track {
+    --columns: 3; --gap: 16px; --peek: .14;
+    --spacing: clamp(8px, 10svh - 20px, 24px);
+    margin-block: var(--spacing);
+    /* Keep fractional card edges inside the scroll clip. */
+    padding-block: 1px;
+    display: grid; grid-auto-flow: column; column-gap: var(--gap);
+    grid-auto-columns: calc((100% - var(--columns) * var(--gap)) / (var(--columns) + var(--peek)));
+    overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain;
+  }
+  @media (min-width: 961px) { #experience .track { --columns: 2; } }
+  @media (max-width: 960px) { .track { --columns: 2; } }
+  @media (max-width: 680px) {
+    .track { --columns: 1; --gap: 12px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .track { scroll-behavior: smooth; } }
+  .card {
+    display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always;
+    border-radius: var(--mk-outer-radius);
+    padding: var(--mk-inset-gap); min-width: 0; max-height: calc(100svh - 156px);
+    overflow: clip;
+  }
+  .card:focus-visible { outline-offset: -4px; }
+  .card .content { min-height: 0; overflow: clip; }
+  @supports (grid-template-rows: subgrid) {
+    /* Share the cover, heading, description and action rows across each carousel. */
+    .track { grid-template-rows: auto auto minmax(0, 1fr) auto; max-height: calc(100svh - 156px); }
+    .card, .card .content { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; }
+    .card { grid-row: 1 / -1; }
+    .card .content { grid-row: 1 / 4; }
+    .card .body { grid-row: 3; }
+    .card .card-header { grid-row: 2; display: flex; flex-direction: column; justify-content: space-between; }
+  }
+  .cover { width: 100%; height: min(144px, 19svh); object-fit: cover; border-radius: var(--mk-inner-radius) var(--mk-inner-radius) 0 0; }
+  .paper { display: block; padding: 18px 16px; }
+  .reader .paper { display: none; }
+  .card-header { padding: 18px 16px; border-bottom: 1px solid var(--mk-line); text-align: center; }
+  .card-header h3 { font-family: var(--display); font-weight: var(--heading-weight); text-wrap: balance; }
+  .card-header p { margin-top: 8px; color: var(--mk-muted); font-weight: 600; font-size: 0.875rem; line-height: 1.4; }
+  .card .body { padding: 18px 12px 0; line-height: 1.5; color: var(--mk-muted); }
+  .card .actions { margin-top: auto; flex-wrap: nowrap; gap: 8px; padding: 16px 8px 8px; }
+  .card .pill { padding: 8px 16px; }
+  .card .icon-btn { flex-shrink: 0; }
+  .card .pill + .icon-btn { margin-left: auto; }
+  @media screen and (scripting: enabled) {
+    .card :where(h3, .card-header p, .meta, .body > p, .bullets) {
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+    }
+    .card .card-header h3 { -webkit-line-clamp: 3; }
+    .card .card-header p, .card .body .meta { -webkit-line-clamp: 2; }
+    .card .meta { margin-bottom: 8px; }
+    .card .organizer, .card .body > p + .tags { display: none; }
+    .card .tags { max-height: 138px; overflow: clip; }
+    .card .tags li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card .bullets { list-style: none; padding: 0; }
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tags li {
+    border: 1px solid var(--mk-line); border-radius: 2px; padding: 4px 10px;
+    color: var(--mk-fg); font-size: .875rem; line-height: 20px; font-weight: 600;
+  }
+  .meta { font-weight: 650; color: var(--mk-fg); }
+  .bullets { padding-left: 16px; list-style: disc; }
+  .bullets li + li { margin-top: 12px; }
+  @media (max-width: 480px) {
+    dialog .heading { gap: 4px; }
+    dialog h2 { font-size: 1.125rem; }
+    .card .actions { gap: 4px; padding-inline: 4px; }
+    .card .pill { padding-inline: 10px; }
+  }
+  @media screen and (max-height: 680px) {
+    .card .body .meta ~ p, .card .body .bullets, #articles .card .body > p { -webkit-line-clamp: 2; }
+    .card .cover { height: 12svh; }
+  }
+  @media screen and (max-height: 530px) {
+    .card .card-header { padding: 8px 12px; }
+    .card .card-header h3 { font-size: 1.25rem; -webkit-line-clamp: 2; }
+    .card .card-header p { -webkit-line-clamp: 1; }
+    .card .body { padding-top: 10px; }
+    .card .tags { max-height: 102px; }
+    .card .actions { padding-block: 8px 0; }
+    .track, .card { max-height: calc(100svh - 104px - 2 * var(--spacing)); }
+  }
+  @media screen and (max-height: 439px) {
+    .card .body { font-size: .9375rem; line-height: 20px; padding-top: 6px; }
+    .card .body > p { -webkit-line-clamp: 3; }
+    .card .body .meta { -webkit-line-clamp: 1; margin: 0; }
+    .card .tags { max-height: 66px; }
+    #articles .card .body { display: none; }
+    .card .cover { height: 16svh; }
+  }
+  @media screen and (max-height: 369px) {
+    .card .card-header h3 { -webkit-line-clamp: 1; }
+    .card .body > p { -webkit-line-clamp: 2; }
+    .card .body .meta ~ p, .card .body .bullets { -webkit-line-clamp: 1; }
+    .card .tags { max-height: 30px; }
+    .card .cover { height: 12svh; }
+  }
+  @media print, (scripting: none) {
+    .folders, .track, .collection, dialog, .card {
+      display: block; position: static; overflow: visible; width: 100%; max-height: none; max-width: none;
+    }
+    .folder, .controls, .more, .reader, .close { display: none; }
+    .card { break-inside: avoid; margin-bottom: 16px; }
+    dialog { margin-top: 32px; }
+  }
+</style>

@@ -36,15 +36,6 @@ const { size } = Astro.props;
   </div>
 </label>
 
-<script is:inline>
-  const toggle = document.querySelector('.bb8-toggle__checkbox');
-  toggle.checked = document.documentElement.classList.contains('dark');
-  toggle.addEventListener('change', () => {
-    document.documentElement.classList.toggle('dark', toggle.checked);
-    try { localStorage.setItem('theme', toggle.checked ? 'dark' : 'light'); } catch {}
-  });
-</script>
-
 <style is:global>
   /* ===== BB8 dark-mode toggle (Uiverse.io by Galahhad) ===== */
   .bb8-toggle {
@@ -67,14 +58,34 @@ const { size } = Astro.props;
   }
 
   .bb8-toggle {
-    position: relative;
+    position: fixed;
+    top: 16px;
+    right: var(--gutter);
+    z-index: 30;
     cursor: pointer;
     font-size: var(--toggle-size);
-    display: inline-block;
+    display: none;
     line-height: 0;
   }
 
+  @media screen and (scripting: enabled) {
+    [data-theme="mono"] .bb8-toggle { display: block; }
+  }
+
+  @media (max-height: 540px) {
+    .bb8-toggle { top: 8px; font-size: 6px; padding-block: 6px; }
+  }
+
+  dialog .bb8-toggle {
+    position: relative;
+    inset: auto;
+    margin-inline: auto 8px;
+    font-size: 6px;
+    padding-block: 6px;
+  }
+
   .bb8-toggle__container {
+    box-shadow: 0 0 0 1px var(--mk-line);
     width: var(--toggle-width);
     height: var(--toggle-height);
     background: var(--toggle-bg);
@@ -509,5 +520,5 @@ const { size } = Astro.props;
     border: 0;
     opacity: 0;
   }
-  .bb8-toggle__checkbox:focus-visible + .bb8-toggle__container { outline: 2px solid var(--electric-ink, #0a58ff); outline-offset: 3px; }
+  .bb8-toggle__checkbox:focus-visible + .bb8-toggle__container { outline: 2px solid var(--mk-fg); outline-offset: 3px; }
 </style>
