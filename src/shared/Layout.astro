@@ -95,9 +95,14 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     scroll-padding-top: 72px;
   }
   body {
-    color: var(--mk-fg); line-height: 1.6;
-    background: url('/grain.webp') var(--mk-bg);
-    background-blend-mode: soft-light;
+    color: var(--mk-fg); background: var(--mk-bg); line-height: 1.6;
+  }
+  @media screen {
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background: url('/grain.webp') var(--mk-bg);
+      background-blend-mode: soft-light;
+    }
   }
   .wrap { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
   h1, h2 { font-family: var(--display); font-weight: var(--heading-weight); text-wrap: pretty; }
@@ -165,7 +170,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   }
   @media print {
     :root { color-scheme: light; --mk-fg: black; --mk-muted: black; --mk-bg: white; --mk-surface: white; }
-    body { background-image: none; }
     .skip, .socials { display: none; }
     .sections { display: block; padding: 0; }
     .sections > * { margin-top: 32px; }
