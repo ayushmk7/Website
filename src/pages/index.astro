@@ -149,7 +149,7 @@ import { profile, social } from '../data/profile';
     .lens, #portfolio {
       text-shadow: 0 0 2px var(--mk-bg), 0 0 4px var(--mk-bg), 0 0 8px var(--mk-bg);
     }
-    #portfolio :is(.folder, .folder-glass, .card, .primary) { text-shadow: none; }
+    #portfolio :is(.folder, .card, .primary) { text-shadow: none; }
 
     /* Hide the underlying content without hiding the live scene behind the glass */
     body:has(dialog[open]) main,
