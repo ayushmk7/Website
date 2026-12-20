@@ -99,14 +99,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     background: url('/grain.webp') var(--mk-bg);
     background-blend-mode: soft-light;
   }
-  @media screen and (prefers-reduced-motion: no-preference) {
-    body::before {
-      content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-      background: linear-gradient(115deg, transparent 27%, #66beff30 50%, transparent 73%);
-      animation: sweep 12s ease-in-out infinite alternate;
-    }
-    @keyframes sweep { from { transform: translateX(-50%); } to { transform: translateX(50%); } }
-  }
   .wrap { width: min(1160px, 100% - 2 * var(--gutter)); margin-inline: auto; }
   h1, h2 { font-family: var(--display); font-weight: var(--heading-weight); text-wrap: pretty; }
   h2 { font-size: clamp(2rem, 3.8vw, 3.5rem); line-height: 1.1; letter-spacing: -0.01em; }

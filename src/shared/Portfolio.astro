@@ -362,13 +362,23 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .collection:last-child:nth-child(odd) { grid-column: 1 / -1; }
   #projects { scroll-margin-top: min(144px, 22svh); }
   @media (max-width: 840px) { #projects { scroll-margin-top: min(88px, 22svh); } }
+  /* The SVG mask and the visible cards must share one animation on the folder. */
+  @property --fan-open {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
   .folder {
     display: block; position: relative; width: 100%; height: 224px;
     border: 1px solid transparent; border-radius: var(--mk-outer-radius);
     perspective: 1200px; text-align: left; user-select: none;
-    --tilt: 0deg; --spread: 1; --raise: 0px; --zoom: 1;
+    transition: --fan-open 320ms cubic-bezier(.16,1,.3,1), transform 100ms;
+    --tilt: calc(25deg * var(--fan-open));
+    --spread: calc(1 + .32 * var(--fan-open));
+    --raise: calc(8px * var(--fan-open));
+    --zoom: calc(1 + .02 * var(--fan-open));
     --step: min(44px * var(--spread), 25vw - 31px);
-    --pocket-height: calc(113px * cos(var(--tilt) * 25));
+    --pocket-height: calc(113px * cos(var(--tilt)));
   }
   /* One sheet of glass covers the whole fan, including the parts outside the rim. */
   .folder-glass.lens { position: absolute; inset: -49px; pointer-events: none; border: 0; box-shadow: none; }
@@ -379,11 +389,6 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   /* Center each mask at the SVG origin so Firefox rotates it with its preview. */
   .cutout { translate: 50% 81px; }
   .pocket { y: calc(100% - 1px - var(--pocket-height)); }
-  .rim rect, .rim use, .lid, .preview, .previews {
-    transition-property: transform, clip-path, y;
-    transition-duration: 320ms;
-    transition-timing-function: cubic-bezier(.16,1,.3,1);
-  }
   .previews { position: absolute; inset: 0; clip-path: inset(-48px -48px var(--pocket-height)); }
   .rim use { clip-path: inset(-48px -48px calc(var(--pocket-height) + 1px)) view-box; }
   .preview {
@@ -424,11 +429,11 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .folder-title::after { position: absolute; right: 8px; }
   .folder-meta { height: 48px; border-top: 1px solid var(--mk-line); color: var(--mk-muted); font-size: 0.875rem; }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    .folder:hover { --tilt: 1deg; --spread: 1.32; --raise: 8px; --zoom: 1.02; }
+    .folder:hover { --fan-open: 1; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .folder:is(:focus-visible, [aria-expanded=true]) { --tilt: 1deg; --spread: 1.32; --raise: 8px; --zoom: 1.02; }
-    .lid { transform: rotateX(calc(var(--tilt) * -25)); }
+    .folder:is(:focus-visible, [aria-expanded=true]) { --fan-open: 1; }
+    .lid { transform: rotateX(calc(-1 * var(--tilt))); }
     .folder:active { transform: scale(.98); }
   }
   @media (max-width: 650px) {

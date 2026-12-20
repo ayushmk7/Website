@@ -16,7 +16,7 @@ The site has a single Astro page. Each component keeps its markup, styles, and b
 | Icons | [src/shared/Icon.astro](src/shared/Icon.astro) |
 | Photos, résumé, and CV files | [public](public) |
 
-The site uses Cobalt’s blue grain background. The light sweep respects reduced motion preferences.
+The site uses Cobalt’s static blue grain background.
 
 [Allo Variable Friendly](https://github.com/joshpuckett/allo) and [Oswald](public/fonts/Oswald-OFL.txt) are self-hosted. See the [Allo license](public/fonts/OFL.txt).
 
