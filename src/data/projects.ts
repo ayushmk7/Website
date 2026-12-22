@@ -32,6 +32,13 @@ export const projects: Project[] = [
     repo: "https://github.com/jaseci-labs/jac_ml_studio",
   },
   {
+    title: "ML Reads",
+    description: "Every day, this site picks five machine learning papers from arXiv and links to their abstracts and PDFs.",
+    tags: ["Next.js", "React", "TypeScript", "arXiv", "fast-xml-parser", "ESLint", "Vitest"],
+    website: "https://mlreads.ayushmadhav.com",
+    repo: "https://github.com/ayushmk7/MLReads",
+  },
+  {
     title: "Inferno",
     description: "A Flask service that queues model inference with RabbitMQ and stores results in MongoDB.",
     tags: ["Python", "Flask", "TensorFlow", "PyTorch", "Celery", "Redis", "MongoDB", "Kubernetes"],
@@ -62,13 +69,6 @@ export const projects: Project[] = [
     description: "Reconstructs 3D scenes from photos taken at multiple angles, then renders new viewpoints with NeRF.",
     tags: ["Python", "AI/ML", "Neural Radiance Fields (NeRF)"],
     repo: "https://github.com/ayushmk7/3DModelling.git",
-  },
-  {
-    title: "ML Reads",
-    description: "Every day, this site picks five machine learning papers from arXiv and links to their abstracts and PDFs.",
-    tags: ["Next.js", "React", "TypeScript", "arXiv", "fast-xml-parser", "ESLint", "Vitest"],
-    website: "https://mlreads.vercel.app",
-    repo: "https://github.com/ayushmk7/MLReads",
   },
   {
     title: "COGnitiveStudy",
