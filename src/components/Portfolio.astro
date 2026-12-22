@@ -1,9 +1,11 @@
 ---
 import Icon from './Icon.astro';
 import { articles } from '../data/articles';
-import { profile, skillGroups } from '../data/profile';
-import { projects, portfolioProjects } from '../data/projects';
-import { experience, hackathons } from '../data/work';
+import { experience } from '../data/experience';
+import { hackathons } from '../data/hackathons';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
+import { skills } from '../data/skills';
 
 interface Card {
   title: string;
@@ -19,19 +21,18 @@ interface Card {
   image?: string;
 }
 
+const projectTitles = new Set<string>();
+for (const title of [...projects.map(p => p.title), ...hackathons.map(h => h.project)]) {
+  if (projectTitles.has(title)) throw new Error(`Duplicate portfolio project "${title}"`);
+  projectTitles.add(title);
+}
+
 const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
   {
     id: 'projects',
     title: 'Projects',
     noun: 'project',
-    cards: portfolioProjects().map((project) => ({
-      title: project.title,
-      subtitle: project.tags.slice(0, 3).join(' · '),
-      description: project.description,
-      tags: project.tags,
-      website: project.websiteUrl,
-      repo: project.githubUrl,
-    })),
+    cards: projects.map((project) => ({ ...project, subtitle: project.tags.slice(0, 3).join(' · ') })),
   },
   {
     id: 'experience',
@@ -41,7 +42,7 @@ const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
       title: job.company,
       previewTitle: job.previewTitle,
       subtitle: job.role,
-      meta: [job.kind, job.badge, job.location, job.period.replace(/\s+to\s+/g, ' – ')].filter(Boolean).join(' · '),
+      meta: [job.kind, job.badge, job.location, job.period].filter(Boolean).join(' · '),
       bullets: job.bullets,
       website: job.url,
     })),
@@ -50,26 +51,18 @@ const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
     id: 'hackathons',
     title: 'Hackathons',
     noun: 'event',
-    cards: hackathons.map((entry) => ({
-      title: entry.event,
-      previewTitle: entry.previewTitle,
-      subtitle: `${entry.project} · ${entry.date}`,
-      meta: [entry.placement, entry.prize].filter(Boolean).join(' · '),
-      organizer: entry.organizer,
-      description: entry.blurb,
-      tags: projects.find((project) => project.title === entry.project)?.tags,
-      website: entry.siteUrl,
-      repo: entry.repoUrl,
+    cards: hackathons.map(({ event, project, date, placement, prize, ...card }) => ({
+      ...card,
+      title: event,
+      subtitle: `${project} · ${date}`,
+      meta: [placement, prize].filter(Boolean).join(' · '),
     })),
   },
   {
     id: 'skills',
     title: 'Technical skills',
     noun: 'group',
-    cards: skillGroups.map(({ label, previewTitle, all }) => ({
-      title: label, previewTitle,
-      subtitle: `${all.length} skills`, tags: all,
-    })),
+    cards: skills.map((group) => ({ ...group, subtitle: `${group.tags.length} skills` })),
   },
   { id: 'articles', title: 'Articles & mentions', noun: 'mention', cards: articles },
 ];
@@ -111,13 +104,13 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
           <header class="heading">
             <h2 id={`${id}-title`}>{title}</h2>
             <button type="button" class="icon-btn close" aria-label={`Close ${title}`} autofocus>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+              <Icon name="close" />
             </button>
           </header>
 
           <ul class="track" id={`${id}-cards`} aria-label={title} tabindex="0">
             {cards.map((card) => (
-              <li class="card" tabindex="0">
+              <li class="card">
                 <div class="content">
                   {card.image && <img class="cover" src={card.image} loading="lazy" alt="" />}
                   {id === 'articles' && !card.image && <span class="cover paper" aria-hidden="true"></span>}
@@ -155,7 +148,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
             </button>
             <span class="range" aria-live="off"></span>
             <button type="button" class="icon-btn next" aria-label={`Next ${noun}`} aria-controls={`${id}-cards`}>
-              <Icon name="arrow-left" class="size-5 rotate-180" />
+              <Icon name="arrow-left" />
             </button>
           </div>
         </dialog>
@@ -163,174 +156,19 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     ))}
   </div>
   <dialog class="reader" aria-labelledby="reading-title">
-    <button type="button" class="pill back-to-cards" autofocus><Icon name="arrow-left" /> Back</button>
-    <div class="reading"></div>
+    <header class="heading">
+      <button type="button" class="pill back-to-cards" autofocus><Icon name="arrow-left" /> Back</button>
+      <div class="controls">
+        <button type="button" class="icon-btn previous" aria-controls="reading"><Icon name="arrow-left" /></button>
+        <span class="range" aria-live="polite"></span>
+        <button type="button" class="icon-btn next" aria-controls="reading"><Icon name="arrow-left" /></button>
+      </div>
+    </header>
+    <div class="reading" id="reading" role="region" aria-labelledby="reading-title" tabindex="0"></div>
   </dialog>
 </section>
 
-<script>
-  const reader = document.querySelector<HTMLDialogElement>('.reader')!;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let readerMotion: Animation | undefined;
-
-  function expandFrom(source: Element, target: HTMLElement) {
-    if (reduced.matches) return;
-    const start = source.getBoundingClientRect();
-    const end = target.getBoundingClientRect();
-    const x = start.left + start.width / 2 - end.left - end.width / 2;
-    const y = start.top + start.height / 2 - end.top - end.height / 2;
-    const scale = Math.min(start.width / end.width, start.height / end.height, 1);
-    return target.animate([
-      { transform: `translate(${x}px, ${y}px) scale(${scale})`, opacity: 0.35 },
-      { transform: 'none', opacity: 1 },
-    ], { duration: 320, easing: 'cubic-bezier(.3,0,.2,1)' });
-  }
-
-  function closeReader() {
-    if (!readerMotion || reduced.matches) return reader.close();
-    if (readerMotion.playbackRate < 0) return;
-    readerMotion.onfinish = () => reader.close();
-    readerMotion.reverse();
-  }
-
-  reader.querySelector('.back-to-cards')!.addEventListener('click', closeReader);
-  reader.addEventListener('cancel', (event) => {
-    event.preventDefault();
-    closeReader();
-  });
-
-  function cardRange(start: number, end: number) {
-    return start === end ? String(start) : `${start}–${end}`;
-  }
-
-  for (const collection of document.querySelectorAll<HTMLElement>('.collection')) {
-    const folder = collection.querySelector('button')!;
-    const dialog = collection.querySelector('dialog')!;
-    const track = dialog.querySelector<HTMLElement>('.track')!;
-    const cards = track.querySelectorAll<HTMLElement>('.card');
-    const previous = dialog.querySelector<HTMLButtonElement>('.previous')!;
-    const next = dialog.querySelector<HTMLButtonElement>('.next')!;
-    const range = dialog.querySelector('.range')!;
-    let timer: number;
-
-    function scheduleSlide() {
-      clearTimeout(timer);
-      const hovering = matchMedia('(hover: hover)').matches && track.matches(':hover');
-      const paused = reduced.matches || reader.open || document.hidden || hovering || track.matches(':focus-within');
-      range.setAttribute('aria-live', paused ? 'polite' : 'off');
-      if (!dialog.open || paused) return;
-      timer = window.setTimeout(() => {
-        slide(1);
-        scheduleSlide();
-      }, 6500);
-    }
-
-    for (const card of cards) {
-      const more = card.querySelector<HTMLButtonElement>('.more')!;
-      more.addEventListener('click', () => {
-        clearTimeout(timer);
-        const reading = reader.querySelector('.reading')!;
-        reading.replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-        reading.querySelector('h3')!.id = 'reading-title';
-        reading.querySelector('.more')!.remove();
-        more.focus({ preventScroll: true });
-        reader.showModal();
-        reader.scrollTop = 0;
-        readerMotion = expandFrom(card, reader);
-      });
-    }
-
-    let first = 0;
-    let step = 0;
-    let pending = 0;
-    let scrollTimer: number;
-
-    // Leave one card before the visible row so either arrow can cross the loop.
-    function position(index: number) {
-      first = (index + cards.length) % cards.length;
-      pending = 0;
-      const visible = Math.round(track.clientWidth / step);
-      cards.forEach((card, i) => {
-        const slot = (i - first + 1 + cards.length) % cards.length;
-        card.style.order = String(slot);
-        card.inert = slot === 0 || slot > visible;
-      });
-      track.scrollTo({ left: step, behavior: 'instant' });
-      const end = first + visible;
-      const shown = cardRange(first + 1, Math.min(end, cards.length));
-      const wrapped = end > cards.length ? `, ${cardRange(1, end - cards.length)}` : '';
-      range.textContent = `${shown}${wrapped} of ${cards.length}`;
-    }
-
-    function resize() {
-      if (!dialog.open) return;
-      step = cards[0].offsetWidth + parseFloat(getComputedStyle(track).columnGap);
-      position(first + pending);
-    }
-
-    function slide(direction: number) {
-      if (pending) position(first + pending);
-      pending = direction;
-      track.scrollTo({ left: (1 + direction) * step });
-    }
-
-    function move(direction: number) {
-      slide(direction);
-      scheduleSlide();
-    }
-
-    folder.addEventListener('click', () => {
-      folder.setAttribute('aria-expanded', 'true');
-      dialog.showModal();
-      first = pending = 0;
-      resize();
-      scheduleSlide();
-
-      expandFrom(folder.querySelector('.preview')!, track);
-    });
-
-    previous.addEventListener('click', () => move(-1));
-    next.addEventListener('click', () => move(1));
-    reduced.addEventListener('change', scheduleSlide);
-    document.addEventListener('visibilitychange', scheduleSlide);
-    reader.addEventListener('close', scheduleSlide);
-    track.addEventListener('pointerenter', scheduleSlide);
-    track.addEventListener('pointerleave', scheduleSlide);
-    track.addEventListener('pointerdown', () => clearTimeout(timer));
-    track.addEventListener('pointerup', scheduleSlide);
-    track.addEventListener('pointercancel', scheduleSlide);
-    track.addEventListener('focusin', scheduleSlide);
-    track.addEventListener('focusout', () => queueMicrotask(scheduleSlide));
-    track.addEventListener('scroll', () => {
-      clearTimeout(scrollTimer);
-      scrollTimer = window.setTimeout(() => {
-        if (!dialog.open) return;
-        const moved = Math.round(track.scrollLeft / step) - 1;
-        if (moved) position(first + moved);
-        pending = 0;
-      }, 90);
-    });
-    new ResizeObserver(resize).observe(track);
-    dialog.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      move(event.key === 'ArrowLeft' ? -1 : 1);
-    });
-
-    dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (event.clientX < rect.left || event.clientX > rect.right ||
-          event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      clearTimeout(timer);
-      folder.setAttribute('aria-expanded', 'false');
-      folder.focus({ preventScroll: true });
-    });
-  }
-</script>
+<script src="./carousel.ts"></script>
 
 <style>
   /* Allow the fan into the page gutters without adding horizontal scroll. */
@@ -393,8 +231,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .folder-title, .folder-meta {
     display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 16px;
   }
-  .folder-title { position: relative; height: 64px; font: var(--heading-weight) 1.5rem/1.25 var(--display); }
-  .folder-title::after { position: absolute; right: 8px; }
+  .folder-title { height: 64px; font: var(--heading-weight) 1.5rem/1.25 var(--display); }
   .folder-meta { height: 48px; border-top: 1px solid var(--mk-line); color: var(--mk-muted); font-size: 0.875rem; }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     .folder:hover { --fan-open: 1; }
@@ -413,7 +250,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   :global(html:has(.collection dialog[open])) { overflow: hidden; }
   dialog {
     width: min(61rem, 100% - 32px); max-width: none; max-height: none;
-    margin: auto; padding: 0; color: var(--mk-fg);
+    margin: auto; padding: 0; border: 0; color: var(--mk-fg);
     overflow: visible; background: transparent;
   }
   @media screen {
@@ -425,21 +262,30 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     .reader { box-shadow: 0 0 5px #0002; }
   }
   .reader {
-    width: min(42rem, 100% - 20px); max-height: calc(100dvh - 32px);
-    overflow: auto; overscroll-behavior: contain; padding: clamp(10px, 2vw, 16px);
+    /* Keep the arrows in place as the content height changes. */
+    --top: max(16px, (100dvh - 32rem) / 2);
+    margin-top: var(--top); max-height: calc(100dvh - var(--top) - 16px);
+    width: min(42rem, 100% - 20px);
+    overflow: hidden; padding: clamp(10px, 2vw, 16px);
     border-radius: var(--mk-outer-radius);
   }
-  .back-to-cards { margin-bottom: 16px; padding: 8px 16px; }
+  @media (max-width: 680px) { .reader { --top: max(16px, (100dvh - 40rem) / 2); } }
+  .reader[open] { display: flex; flex-direction: column; gap: 16px; }
+  .reading { overflow: auto; overscroll-behavior: contain; padding-bottom: 8px; margin-bottom: -8px; }
+  .back-to-cards { padding: 8px 12px; }
+  .reader .controls { gap: 6px; }
+  .reader .range { min-width: 64px; }
   .reader h3 { font-size: clamp(1.5rem, 4vw, 2rem); }
   .reader .cover { height: auto; max-height: 32svh; }
   .reader .body { display: grid; gap: 16px; padding: 16px; overflow-wrap: anywhere; font-size: 1.125rem; }
   .reader .actions { justify-content: center; }
-  .reader .icon-btn { width: auto; padding-inline: 16px; border: 1px solid var(--mk-line); }
+  .reading .icon-btn { width: auto; padding-inline: 16px; border: 1px solid var(--mk-line); }
   .card .icon-btn span { display: none; }
   dialog h2 { font-size: 1.5rem; }
   .range { min-width: 120px; text-align: center; min-height: 22px; font-size: 0.875rem; color: var(--mk-muted); font-variant-numeric: tabular-nums; }
   .controls { justify-content: center; gap: 16px; }
   .controls button, .close, .card .icon-btn { border: 1px solid var(--mk-line); }
+  .next :global(svg) { transform: rotate(180deg); }
   @media (prefers-reduced-motion: no-preference) {
     .controls :global(svg) { animation: nudge 2.2s ease-in-out infinite; }
     .previous { --shift: -5px; }
@@ -466,9 +312,8 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always;
     border-radius: var(--mk-outer-radius);
     padding: var(--mk-inset-gap); min-width: 0; max-height: calc(100svh - 156px);
-    overflow: clip;
+    overflow: clip; cursor: pointer;
   }
-  .card:focus-visible { outline-offset: -4px; }
   .card .content { min-height: 0; overflow: clip; }
   @supports (grid-template-rows: subgrid) {
     /* Share the cover, heading, description and action rows across each carousel. */

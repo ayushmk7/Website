@@ -1,0 +1,86 @@
+interface Hackathon {
+  event: string;
+  previewTitle?: string;
+  organizer: string;
+  date: string;
+  placement: string;
+  project: string;
+  description: string;
+  tags?: string[];
+  prize?: string;
+  repo?: string;
+  website?: string;
+}
+
+export const hackathons: Hackathon[] = [
+  {
+    event: "MHacks 2026",
+    organizer: "MHacks, Major League Hacking",
+    date: "Oct 2026",
+    placement: "Winner, MLH Best Use of Solana + Judged by an LLM",
+    project: "NoBadgeActors",
+    description:
+      "Turned the ESP32-S3 Solana badge into a hardware wallet with custom firmware. The wallet checks payees and requires approval on a screen apps cannot control before it signs.",
+    repo: "https://github.com/ayushmk7/NoBadgeActors",
+  },
+  {
+    event: "Red Bull Kappa Theta Pi Hackathon",
+    previewTitle: "Red Bull KTP",
+    organizer: "Kappa Theta Pi, University of Michigan",
+    date: "Mar 2026",
+    placement: "1st Overall, Education Track",
+    project: "ConceptPilot",
+    tags: ["FastAPI", "Next.js", "PostgreSQL", "Alembic", "Anthropic API", "NetworkX"],
+    description:
+      "Turns exam results and a prerequisite graph into a clear view of which concepts students are missing and what instructors should reteach.",
+    repo: "https://github.com/ayushmk7/ConceptPilot",
+  },
+  {
+    event: "MLH RevolutionUC",
+    organizer: "Major League Hacking",
+    date: "Mar 2026",
+    placement: "Winner, ElevenLabs Track",
+    project: "SaveSurance",
+    tags: ["React", "FastAPI", "PostgreSQL", "Redis", "Gemini API", "ElevenLabs", "Deepgram", "AI Workflows", "Firebase"],
+    description:
+      "Breaks medical bills into line items, flags potential savings, drafts editable appeals, and helps patients follow up with a live call assistant.",
+    repo: "https://github.com/UAgarwal7/SaveSurance",
+    website: "https://savesurance.tech",
+  },
+  {
+    event: "Anthropic Claude Hackathon",
+    previewTitle: "Anthropic Claude",
+    organizer: "Anthropic, University of Michigan",
+    date: "Nov 2025",
+    placement: "Winner, Audited AI Track",
+    project: "SiteSense",
+    tags: ["Astro", "TypeScript", "Vite", "WebExtension APIs"],
+    description:
+      "Checks privacy policies, cookie notices, and extension permissions, then surfaces the findings most likely to affect a user's data.",
+    repo: "https://github.com/ayushmk7/SiteSense",
+    website: "https://your-site-sense.vercel.app",
+  },
+  {
+    event: "Jaseci Hackathon",
+    organizer: "Jaseci, University of Michigan",
+    date: "Apr 2026",
+    placement: "2nd Overall",
+    project: "GhostWatch",
+    tags: ["Jac", "GitHub", "Security", "Graph Analysis", "Static Analysis"],
+    description:
+      "Runs security reviews from verified GitHub webhooks, mapping dependencies and flagging changes with a large blast radius.",
+    prize: "Cash prize",
+    repo: "https://github.com/ayushmk7/GhostWatch",
+  },
+  {
+    event: "24-Hour AI + Business Hackathon",
+    organizer: "Ross School of Business and College of Engineering",
+    date: "Feb 2026",
+    placement: "Top 5 Finish",
+    project: "PreReq",
+    tags: ["React", "FastAPI", "PostgreSQL", "OpenAI"],
+    description:
+      "Uses exam scores and a concept graph to build class heatmaps for instructors and personal study plans for students.",
+    repo: "https://github.com/ayushmk7/PreReq",
+  },
+];

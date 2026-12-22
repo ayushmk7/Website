@@ -1,7 +1,7 @@
 ---
-import Layout from '../shared/Layout.astro';
-import Icon from '../shared/Icon.astro';
-import Portfolio from '../shared/Portfolio.astro';
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Portfolio from '../components/Portfolio.astro';
 import { profile, social } from '../data/profile';
 ---
 <Layout>
@@ -21,25 +21,25 @@ import { profile, social } from '../data/profile';
         <h1>{profile.name}</h1>
         <p>Full Stack Dev · ML · Cybersec · AI Security<br />Computer Science and Math at UMichigan</p>
         <div class="actions">
-          <a href="#projects" class="pill lens">View projects <Icon name="arrow-down" class="size-4" /></a>
+          <a href="#projects" class="pill lens">View projects <Icon name="arrow-down" /></a>
           <a href={profile.resumeHref} target="_blank" rel="noopener noreferrer" class="pill lens">
-            Résumé <Icon name="arrow-up-right" class="size-4" />
+            Résumé <Icon name="arrow-up-right" />
           </a>
         </div>
         <div class="socials" role="group" aria-label="Contact links">
           <button type="button" class="icon-btn" aria-label={`Copy email address ${profile.email}`} data-copy={profile.email}>
-            <span class="copy-idle"><Icon name="mail" class="size-6" /></span>
-            <span class="copy-done"><Icon name="check" class="size-6" /></span>
+            <span class="copy-idle"><Icon name="mail" /></span>
+            <span class="copy-done"><Icon name="check" /></span>
           </button>
           {social.map((link) => (
             <a href={link.href} target="_blank" rel="noopener noreferrer" class="icon-btn" aria-label={link.label}>
-              <Icon name={link.key} class="size-6" />
+              <Icon name={link.key} />
             </a>
           ))}
         </div>
       </div>
       <a class="icon-btn scroll-cue" href="#portfolio" aria-label="Scroll to portfolio">
-        <Icon name="chevron-down" class="size-6" />
+        <Icon name="chevron-down" />
       </a>
     </section>
 
@@ -52,15 +52,15 @@ import { profile, social } from '../data/profile';
         <p class="connect">
           <a href={`mailto:${profile.email}`} class="text-link">{profile.email}</a>
           <button type="button" class="icon-btn" data-copy={profile.email} aria-label={`Copy email address ${profile.email}`}>
-            <span class="copy-idle"><Icon name="copy" class="size-5" /></span>
-            <span class="copy-done"><Icon name="check" class="size-5" /></span>
+            <span class="copy-idle"><Icon name="copy" /></span>
+            <span class="copy-done"><Icon name="check" /></span>
           </button>
         </p>
         <ul class="contact-socials">
           {social.map((link) => (
             <li>
               <a href={link.href} target="_blank" rel="noopener noreferrer" class="contact-social text-link" aria-label={`${link.label}: ${link.handle}`}>
-                <Icon name={link.key} class="size-5" />
+                <Icon name={link.key} />
                 <span>{link.handle}</span>
               </a>
             </li>
@@ -105,6 +105,8 @@ import { profile, social } from '../data/profile';
     min-height: 100vh; min-height: 100dvh; position: relative;
     display: grid; place-items: center; padding-block: 72px;
   }
+  .hero .icon-btn svg { width: 1.5rem; height: 1.5rem; }
+  .hero .pill svg { width: 1rem; height: 1rem; }
   .intro {
     container-type: inline-size; width: 100%; text-align: center;
     --space: clamp(8px, 7svh - 12px, 76px);

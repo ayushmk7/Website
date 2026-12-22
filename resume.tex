@@ -4,10 +4,11 @@
 % One Page ATS Safe
 %------------------------
 
-\documentclass[letterpaper,11pt]{article}
+\documentclass[letterpaper,10pt]{article}
 
 \usepackage[empty]{fullpage}
 \usepackage{titlesec}
+\usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
@@ -29,18 +30,19 @@
 \addtolength{\textheight}{1.6in}
 
 \urlstyle{same}
+\linespread{0.97}
 \raggedbottom
 \raggedright
 
 \titleformat{\section}{
-  \vspace{-10pt}\raggedright\large\bfseries
-}{}{0em}{}[\titlerule \vspace{-7pt}]
+  \vspace{-9pt}\raggedright\large\bfseries
+}{}{0em}{}[{\color{black!50}\titlerule[0.25pt]} \vspace{-5pt}]
 
 \ifdefined\pdfgentounicode\pdfgentounicode=1\fi
 
 %-------------------------
 % Commands
-\newcommand{\resumeItem}[1]{\item\small{#1}}
+\newcommand{\resumeItem}[1]{\item\normalsize{#1}}
 
 \newcommand{\resumeSubheading}[4]{
   \item
@@ -107,7 +109,7 @@ Ann Arbor, MI {$|$}
 \resumeSubHeadingListStart
 
 \resumeSubheading
-  {\href{https://www.engin.umich.edu/}{NSF Pathways to Open Source Ecosystems}}{May 2026 -- Present}
+  {\href{https://www.engin.umich.edu/}{NSF Pathways to Open Source Ecosystems}}{May 2026 -- Dec 2026}
   {Undergraduate Researcher}{Ann Arbor, MI}
 \resumeItemListStart
   \resumeItem{Built the benchmark suites for Jac's experimental GPU walker compiler, oracle-checking every output on an RTX 3090}
