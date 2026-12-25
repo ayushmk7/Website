@@ -51,11 +51,12 @@ const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
     id: 'hackathons',
     title: 'Hackathons',
     noun: 'event',
-    cards: hackathons.map(({ event, project, date, placement, prize, ...card }) => ({
+    cards: hackathons.map(({ event, project, date, placement, prize, organizer, ...card }) => ({
       ...card,
       title: event,
       subtitle: `${project} · ${date}`,
-      meta: [placement, prize].filter(Boolean).join(' · '),
+      meta: placement ? [placement, prize].filter(Boolean).join(' · ') : organizer,
+      organizer: placement && organizer,
     })),
   },
   {
@@ -68,7 +69,7 @@ const sections: { id: string; title: string; noun: string; cards: Card[] }[] = [
 ];
 
 // The first card sits in front, then the others fan out on alternating sides.
-const previewOffsets = [0, -1, 1, -2, 2];
+const previewOffsets = [0, -1, 1, -2, 2, -3, 3];
 const previewStyle = (offset: number) => ({ '--offset': offset, '--distance': Math.abs(offset) });
 
 const trimStop = (text: string) => text.replace(/\.$/, '');
@@ -87,7 +88,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
         <button type="button" class="folder lens" aria-haspopup="dialog" aria-controls={`${id}-dialog`} aria-expanded="false">
           <span class="previews" aria-hidden="true">
             {cards.slice(0, previewOffsets.length).map((card, i) => (
-              <span class:list={['preview', { center: i === 0, left: previewOffsets[i] < 0 }]}
+              <span class:list={['preview', { center: i === 0, left: previewOffsets[i] < 0, outer: Math.abs(previewOffsets[i]) > 2 }]}
                 style={previewStyle(previewOffsets[i])}>
                 <span class="preview-name">{card.previewTitle ?? card.title}</span>
                 {i === 0 && card.image && <img src={card.image} alt="" loading="lazy" />}
@@ -176,11 +177,9 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .heading, .controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   #portfolio > .heading { flex-direction: column; }
   .folders {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-    max-width: 728px; margin: 64px auto 0; justify-items: center; gap: 64px 88px;
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 72px;
+    max-width: var(--column); margin: 64px auto 0;
   }
-  .collection { width: min(100%, 288px); }
-  .collection:last-child:nth-child(odd) { grid-column: 1 / -1; }
   #projects { scroll-margin-top: min(144px, 22svh); }
   @media (max-width: 840px) { #projects { scroll-margin-top: min(88px, 22svh); } }
   @property --fan-open {
@@ -194,10 +193,10 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     text-align: left; user-select: none;
     transition: --fan-open 320ms cubic-bezier(.16,1,.3,1), transform 100ms;
     --tilt: calc(25deg * var(--fan-open));
-    --spread: calc(1 + .32 * var(--fan-open));
+    --spread: calc(.7 + .2 * var(--fan-open));
     --raise: calc(8px * var(--fan-open));
     --zoom: calc(1 + .02 * var(--fan-open));
-    --step: min(44px + 11px * var(--fan-open), 25vw - 31px);
+    --step: min(74px + 5px * var(--fan-open), (100vw - 142px) / 6);
     --pocket-height: calc(113px * cos(var(--tilt)));
   }
   .folder:focus-visible { outline: none; }
@@ -210,6 +209,11 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     background: color-mix(in srgb, var(--mk-bg) 92%, white);
     transform: translate(calc(var(--offset) * var(--step)), calc(8px * (var(--distance) - 1) - var(--raise)))
       rotate(calc(var(--offset) * 6deg * var(--spread))) scale(calc((1.04 - .08 * var(--distance)) * var(--zoom)));
+  }
+  @media (max-width: 359px) {
+    /* Five cards fit here instead of seven. */
+    .preview.outer { display: none; }
+    .folder { --spread: calc(1 + .32 * var(--fan-open)); --step: min(44px + 11px * var(--fan-open), 25vw - 31px); }
   }
   .preview-name { display: block; text-wrap: balance; font-size: 13px; font-weight: 700; line-height: 1.15; }
   .preview:not(.center) .preview-name {
@@ -242,7 +246,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     .folder:active { transform: scale(.98); }
   }
   @media (max-width: 650px) {
-    .folders { row-gap: 48px; margin-top: 48px; }
+    .folders { margin-top: 48px; }
     .heading .actions { font-size: 0.875rem; }
   }
 

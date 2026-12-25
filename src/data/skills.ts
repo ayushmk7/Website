@@ -43,6 +43,7 @@ export const skills = [
   },
   {
     title: 'DevOps and Cloud Infrastructure',
+    previewTitle: 'DevOps & Cloud',
     tags: [
       'AWS EC2', 'AWS Lambda', 'AWS S3', 'CI/CD pipelines', 'Docker', 'Edge deployment',
       'GCP', 'Kubernetes', 'Linux', 'Nginx', 'RabbitMQ',
@@ -51,6 +52,7 @@ export const skills = [
   },
   {
     title: 'Core Computer Science',
+    previewTitle: 'Core CS',
     tags: [
       'Algorithms', 'Concurrency and Multithreading', 'Data Structures', 'Memory Management',
       'Object Oriented Design', 'Operating Systems Basics',

@@ -41,6 +41,7 @@ export const articles = [
   },
   {
     title: 'Irish Olympiad of Experimental Science',
+    previewTitle: 'Irish Olympiad',
     subtitle: 'Douglas Community School · Oct 2023',
     description: 'My school in Cork covered my participation in the physics competition during fifth year',
     website: 'https://www.dcscork.ie/news/thfw7wuitscn1v4vumr77s4ab32ubo',
@@ -48,6 +49,7 @@ export const articles = [
   },
   {
     title: 'Students collaborate to calculate the Earth’s radius during the GSE competition hosted by GIIS Whitefield',
+    previewTitle: 'Earth Radius',
     subtitle: 'GIIS Whitefield · Sep 2021',
     description: 'I was on Team Kepler, which placed third in a cross-campus challenge to estimate Earth’s radius using shadows',
     website: 'https://news.globalindianschool.org/bangalore-whitefield/students-collaborate-to-calculate-the-earths-radius-during-the-gse-competition-hosted-by-giis-whitefield',

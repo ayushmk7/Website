@@ -1,0 +1,205 @@
+<div class="ruler" role="scrollbar" tabindex="0" aria-label="Page position" aria-controls="content"
+  aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+  <div class="ruler-scale" aria-hidden="true"></div>
+</div>
+
+<script>
+  const ruler = document.querySelector<HTMLElement>('.ruler')!;
+  const scale = ruler.querySelector<HTMLElement>('.ruler-scale')!;
+  const sections = [
+    ['content', 'Home'], ['projects', 'Projects'], ['experience', 'Experience'], ['hackathons', 'Hackathons'],
+    ['skills', 'Skills'], ['articles', 'Articles'], ['contact', 'Contact'],
+  ].map(([id, name]) => ({ element: document.getElementById(id)!, name }));
+
+  const end = sections.length - 1;
+  const perStop = 5;
+  const ticks = Array.from({ length: end * perStop + 1 }, (_, i) => {
+    const tick = document.createElement('i');
+    tick.style.left = `${i / (end * perStop) * 100}%`;
+    tick.classList.toggle('major', i % perStop === 0);
+    return tick;
+  });
+  const labels = sections.map(({ name }, i) => {
+    const label = document.createElement('span');
+    label.textContent = name;
+    label.style.left = `${i / end * 100}%`;
+    return label;
+  });
+  scale.replaceChildren(...ticks, ...labels);
+
+  let stops: { name: string; y: number }[] = [];
+  let currentTick = -1;
+  let currentStop = -1;
+  let frame = 0;
+  let idle: number;
+  let goal: number | undefined; // Lets quick key presses add up while the page is still moving.
+  let drag: { from: number; moved: boolean } | undefined;
+
+  // iOS has no vibration API; toggling a native switch plays the system tick where Safari allows it.
+  let iosSwitch: HTMLLabelElement | undefined;
+  if (!('vibrate' in navigator) && matchMedia('(pointer: coarse)').matches) {
+    iosSwitch = document.createElement('label');
+    iosSwitch.ariaHidden = 'true';
+    iosSwitch.style.display = 'none';
+    iosSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+    document.body.append(iosSwitch);
+  }
+  function haptic(duration: number) {
+    if (iosSwitch) iosSwitch.click();
+    else if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(duration);
+  }
+
+  function measure() {
+    const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const margin = Math.min(144, innerHeight * .22);
+    const tops = sections.map(({ element }) => element.getBoundingClientRect().top + scrollY - margin);
+    // The last sections can't reach the top of a tall screen, so space their stops before the page end.
+    const gap = Math.max(8, Math.min(80, (max - tops[1]) / (end - 1)));
+    stops = sections.map(({ name }, i) => ({
+      name,
+      y: i === 0 ? 0 : i === end ? max : Math.max(i, Math.min(tops[i], max - (end - i) * gap)),
+    }));
+    update();
+  }
+
+  // Stops are evenly spaced on the ruler, so convert piecewise between ruler and page positions.
+  function toRuler(y: number) {
+    const next = stops.findIndex(stop => stop.y > y);
+    if (next < 0) return stops.length - 1;
+    if (next === 0) return 0;
+    const from = stops[next - 1].y;
+    return next - 1 + (y - from) / (stops[next].y - from);
+  }
+  function toPage(position: number) {
+    const i = Math.min(Math.floor(position), stops.length - 2);
+    return stops[i].y + (position - i) * (stops[i + 1].y - stops[i].y);
+  }
+
+  function update() {
+    frame = 0;
+    const position = toRuler(Math.ceil(scrollY));
+    const tick = Math.round(position * perStop);
+    const stop = Math.round(position);
+    ticks.forEach((element, i) => {
+      const distance = (i - position * perStop) / 2;
+      element.style.setProperty('--near', Math.exp(-distance * distance).toFixed(3));
+      element.classList.toggle('current', i === tick);
+    });
+    labels.forEach((label, i) => label.classList.toggle('current', i === stop));
+    if (currentStop >= 0) {
+      if (stop !== currentStop) haptic(14);
+      else if (drag && tick !== currentTick) haptic(5);
+    }
+    currentTick = tick;
+    currentStop = stop;
+    ruler.ariaValueNow = String(Math.round(position / (stops.length - 1) * 100));
+    ruler.ariaValueText = stops[stop].name;
+  }
+
+  function wake() {
+    ruler.toggleAttribute('data-active', true);
+    clearTimeout(idle);
+    idle = window.setTimeout(() => {
+      goal = undefined;
+      if (!drag) ruler.removeAttribute('data-active');
+    }, 900);
+  }
+
+  function pointerPosition(event: PointerEvent) {
+    const rect = scale.getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+    return fraction * (stops.length - 1);
+  }
+  function goTo(index: number) {
+    goal = Math.min(stops.length - 1, Math.max(0, index));
+    wake();
+    scrollTo({ top: stops[goal].y });
+  }
+
+  ruler.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    ruler.setPointerCapture(event.pointerId);
+    drag = { from: event.clientX, moved: false };
+    wake();
+  });
+  ruler.addEventListener('pointermove', event => {
+    if (!drag) return;
+    drag.moved ||= Math.abs(event.clientX - drag.from) > 4;
+    if (drag.moved) scrollTo({ top: toPage(pointerPosition(event)), behavior: 'instant' });
+  });
+  ruler.addEventListener('pointerup', event => {
+    if (drag && !drag.moved) goTo(Math.round(pointerPosition(event)));
+  });
+  ruler.addEventListener('lostpointercapture', () => {
+    drag = undefined;
+    wake();
+  });
+  ruler.addEventListener('keydown', event => {
+    const here = goal ?? Math.round(toRuler(scrollY));
+    const target = {
+      ArrowDown: here + 1, ArrowRight: here + 1,
+      ArrowUp: here - 1, ArrowLeft: here - 1,
+      Home: 0, End: stops.length - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    goTo(target);
+  });
+
+  addEventListener('scroll', () => {
+    wake();
+    frame ||= requestAnimationFrame(update);
+  }, { passive: true });
+  addEventListener('scrollend', () => { goal = undefined; });
+  addEventListener('resize', measure);
+  measure();
+  ruler.hidden = false;
+  new ResizeObserver(measure).observe(document.body);
+</script>
+
+<style is:global>
+  .ruler {
+    --length: 8px;
+    position: fixed; z-index: 10; inset: 0 0 auto; margin: 0 auto;
+    width: min(100% - 16px, 640px); height: 44px; padding: 0 40px;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; cursor: grab;
+  }
+  .ruler[hidden] { display: none; }
+  .ruler:active { cursor: grabbing; }
+  .ruler:focus-visible { outline-offset: -4px; }
+  /* Cover the labels so clicks on or between them never reach the folders behind. */
+  .ruler:is(:hover, :focus-visible, [data-active]) { height: 80px; }
+  /* Same grain as the page, so the strip is invisible until folders scroll behind it. */
+  .ruler::before {
+    content: ''; position: fixed; inset: 0 0 auto; height: inherit; z-index: -1; pointer-events: none;
+    background: url('/grain.webp') var(--mk-bg); background-blend-mode: soft-light;
+  }
+  .ruler-scale { position: relative; height: 100%; }
+  .ruler i {
+    position: absolute; top: 5px; width: 1px; height: var(--length); margin-left: -.5px;
+    background: var(--mk-line); transform-origin: top;
+    transform: scaleY(calc(1 + var(--near, 0) * 1.5));
+    transition: transform 140ms cubic-bezier(.16,1,.3,1);
+  }
+  .ruler i.major { background: var(--mk-fg); height: calc(var(--length) * 1.4); }
+  .ruler i.current { background: var(--action); width: 2px; margin-left: -1px; }
+  .ruler span {
+    position: absolute; top: 44px; translate: -50% 0; padding: 4px 10px;
+    border: 1px solid var(--mk-line); border-radius: var(--button-radius); background: var(--mk-bg);
+    font: var(--heading-weight) .875rem/1.25 var(--display); letter-spacing: .025em; text-transform: uppercase;
+    white-space: nowrap; pointer-events: none; transform-origin: top;
+    opacity: 0; transform: scale(.8);
+    transition: opacity 160ms, transform 240ms cubic-bezier(.16,1,.3,1);
+  }
+  .ruler:is(:hover, :focus-visible, [data-active]) span.current { opacity: 1; transform: scale(1.12); }
+
+  /* Room for every label. */
+  @media (min-width: 760px) {
+    .ruler, .ruler:is(:hover, :focus-visible, [data-active]) { height: 68px; }
+    .ruler span { top: 36px; padding: 2px 0; border: 0; background: none; color: var(--mk-muted); opacity: .65; transform: none; }
+    .ruler span.current { color: var(--mk-fg); opacity: 1; transform: scale(1.12); }
+  }
+  @media (forced-colors: active) { .ruler i { background: CanvasText; } .ruler i.current { background: Highlight; } }
+  @media print { .ruler { display: none; } }
+</style>
