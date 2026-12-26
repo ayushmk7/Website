@@ -12,22 +12,24 @@
   ].map(([id, name]) => ({ element: document.getElementById(id)!, name }));
 
   const end = sections.length - 1;
-  const perStop = 5;
+  const perStop = 8;
   const ticks = Array.from({ length: end * perStop + 1 }, (_, i) => {
     const tick = document.createElement('i');
     tick.style.left = `${i / (end * perStop) * 100}%`;
-    tick.classList.toggle('major', i % perStop === 0);
     return tick;
   });
   const labels = sections.map(({ name }, i) => {
     const label = document.createElement('span');
     label.textContent = name;
-    label.style.left = `${i / end * 100}%`;
+    label.style.setProperty('--stop', `${i / end * 100}%`);
     return label;
   });
   scale.replaceChildren(...ticks, ...labels);
 
   let stops: { name: string; y: number }[] = [];
+  const wide = matchMedia('(min-width: 760px)');
+  let width = 0;
+  let halves: number[] = [];
   let currentTick = -1;
   let currentStop = -1;
   let frame = 0;
@@ -59,6 +61,8 @@
       name,
       y: i === 0 ? 0 : i === end ? max : Math.max(i, Math.min(tops[i], max - (end - i) * gap)),
     }));
+    width = scale.clientWidth;
+    halves = labels.map(label => label.offsetWidth / 2 + 10);
     update();
   }
 
@@ -81,10 +85,16 @@
     const tick = Math.round(position * perStop);
     const stop = Math.round(position);
     ticks.forEach((element, i) => {
+      const at = i / perStop;
       const distance = (i - position * perStop) / 2;
       element.style.setProperty('--near', Math.exp(-distance * distance).toFixed(3));
       element.classList.toggle('current', i === tick);
+      // Names sit in the line of ticks, so leave a gap for each one showing.
+      const name = wide.matches ? Math.round(at) : stop;
+      const center = wide.matches ? name : position;
+      element.hidden = Math.abs(at - center) / end * width < halves[name];
     });
+    scale.style.setProperty('--at', `${position / end * 100}%`);
     labels.forEach((label, i) => label.classList.toggle('current', i === stop));
     if (currentStop >= 0) {
       if (stop !== currentStop) haptic(14);
@@ -97,12 +107,8 @@
   }
 
   function wake() {
-    ruler.toggleAttribute('data-active', true);
     clearTimeout(idle);
-    idle = window.setTimeout(() => {
-      goal = undefined;
-      if (!drag) ruler.removeAttribute('data-active');
-    }, 900);
+    idle = window.setTimeout(() => { goal = undefined; }, 900);
   }
 
   function pointerPosition(event: PointerEvent) {
@@ -152,53 +158,50 @@
   }, { passive: true });
   addEventListener('scrollend', () => { goal = undefined; });
   addEventListener('resize', measure);
-  measure();
   ruler.hidden = false;
+  measure();
   new ResizeObserver(measure).observe(document.body);
+  document.fonts.ready.then(measure);
 </script>
 
 <style is:global>
   .ruler {
-    --length: 8px;
     position: fixed; z-index: 10; inset: 0 0 auto; margin: 0 auto;
-    width: min(100% - 16px, 640px); height: 44px; padding: 0 40px;
+    width: min(1160px, 100%); height: 44px; padding: 0 44px;
     touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent; cursor: grab;
   }
   .ruler[hidden] { display: none; }
-  .ruler:active { cursor: grabbing; }
+  .ruler:active, .ruler:active span { cursor: grabbing; }
   .ruler:focus-visible { outline-offset: -4px; }
-  /* Cover the labels so clicks on or between them never reach the folders behind. */
-  .ruler:is(:hover, :focus-visible, [data-active]) { height: 80px; }
-  /* Same grain as the page, so the strip is invisible until folders scroll behind it. */
+  /* Same grain as the page, fading out so folders dissolve under the line instead of meeting an edge. */
   .ruler::before {
-    content: ''; position: fixed; inset: 0 0 auto; height: inherit; z-index: -1; pointer-events: none;
+    content: ''; position: fixed; inset: 0 0 auto; height: 48px; z-index: -1; pointer-events: none;
     background: url('/grain.webp') var(--mk-bg); background-blend-mode: soft-light;
+    -webkit-mask: linear-gradient(#000 60%, transparent);
+    mask: linear-gradient(#000 60%, transparent);
   }
-  .ruler-scale { position: relative; height: 100%; }
+  .ruler-scale { position: relative; height: 36px; }
   .ruler i {
-    position: absolute; top: 5px; width: 1px; height: var(--length); margin-left: -.5px;
-    background: var(--mk-line); transform-origin: top;
-    transform: scaleY(calc(1 + var(--near, 0) * 1.5));
+    position: absolute; top: calc(50% - 4px); width: 1px; height: 8px; margin-left: -.5px;
+    background: var(--mk-line); opacity: calc(.55 + var(--near, 0) * .45);
+    transform: scaleY(calc(1 + var(--near, 0)));
     transition: transform 140ms cubic-bezier(.16,1,.3,1);
   }
-  .ruler i.major { background: var(--mk-fg); height: calc(var(--length) * 1.4); }
+  .ruler i[hidden] { display: none; }
   .ruler i.current { background: var(--action); width: 2px; margin-left: -1px; }
+  /* Phones have room for one name, which rides along the ticks. */
   .ruler span {
-    position: absolute; top: 44px; translate: -50% 0; padding: 4px 10px;
-    border: 1px solid var(--mk-line); border-radius: var(--button-radius); background: var(--mk-bg);
+    position: absolute; top: 50%; left: var(--at); translate: -50% -50%;
     font: var(--heading-weight) .875rem/1.25 var(--display); letter-spacing: .025em; text-transform: uppercase;
-    white-space: nowrap; pointer-events: none; transform-origin: top;
-    opacity: 0; transform: scale(.8);
-    transition: opacity 160ms, transform 240ms cubic-bezier(.16,1,.3,1);
+    white-space: nowrap; color: var(--mk-muted); opacity: 0;
+    transition: opacity 160ms, color 160ms, transform 240ms cubic-bezier(.16,1,.3,1);
   }
-  .ruler:is(:hover, :focus-visible, [data-active]) span.current { opacity: 1; transform: scale(1.12); }
-
-  /* Room for every label. */
+  .ruler span.current { color: var(--mk-fg); opacity: 1; }
   @media (min-width: 760px) {
-    .ruler, .ruler:is(:hover, :focus-visible, [data-active]) { height: 68px; }
-    .ruler span { top: 36px; padding: 2px 0; border: 0; background: none; color: var(--mk-muted); opacity: .65; transform: none; }
-    .ruler span.current { color: var(--mk-fg); opacity: 1; transform: scale(1.12); }
+    .ruler span { left: var(--stop); opacity: .65; cursor: pointer; }
+    .ruler span.current { transform: scale(1.12); }
+    .ruler span:hover { color: var(--mk-fg); opacity: 1; }
   }
   @media (forced-colors: active) { .ruler i { background: CanvasText; } .ruler i.current { background: Highlight; } }
   @media print { .ruler { display: none; } }
