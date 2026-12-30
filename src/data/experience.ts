@@ -23,7 +23,7 @@ export const experience: Experience[] = [
     bullets: [
       "Built the benchmark suites for Jac's experimental GPU walker compiler, measuring on an RTX 3090 when its kernels beat serial Jac.",
       "Reordering nodes in memory made the same GPU kernel up to 1.75× faster on 256³ matrix multiplication across three seeds.",
-      "Timed the full GPU call in six graph applications. Shared graphs ran 29–94× faster than serial Jac, compared with about 2× when each walker owned its nodes.",
+      "Timed the full GPU call in six graph applications. Shared graphs ran up to 94× faster than serial Jac, compared with about 2× when each walker owned its nodes.",
       "Checked every output against independent oracles and traced speedup to visits per node, pointing to Python graph packing as the likely bottleneck.",
       "Also built Marketing Agent Studio, a 55-module Jac agent, and NightShift, which audits the Jac compiler nightly and opens draft PRs.",
     ],
@@ -39,6 +39,7 @@ export const experience: Experience[] = [
       "Fine-tuned Qwen3-Coder 30B for Jac using Unsloth and 4-bit QLoRA. Its code compiled on 94% of held-out benchmark tasks.",
       "Generated over 300,000 training examples and checked each one with the Jac compiler and unit tests.",
       "Reduced fallback to Python patterns by 82% through four stages of training.",
+      "Removed a net 16,000 lines of dead and duplicated code from the Jac compiler repository in eight merged pull requests.",
       "Co-built Jac ML Studio, a local workbench for training models, tracking jobs and comparing evaluation results.",
     ],
   },
@@ -53,8 +54,9 @@ export const experience: Experience[] = [
     bullets: [
       "Lead a six-person AI team building navigation, obstacle detection and voice controls for astronauts.",
       "Combined path planning and LiDAR data to reach 96.8% waypoint accuracy in simulated lunar terrain.",
+      "Trained the obstacle detection models served in real time. This year's system uses YOLO26n.",
       "Built a speech interface that routes commands to over 50 HoloLens actions in 200 milliseconds.",
-      "Co-authored the ACM UIST 2026 poster on GEMINI, the team's augmented reality assistant.",
+      "Co-authored and presented the ACM UIST 2026 poster on GEMINI, the team's augmented reality assistant.",
     ],
   },
   {
@@ -74,14 +76,14 @@ export const experience: Experience[] = [
   {
     company: "Cactus",
     role: "Open Source Contributor",
-    period: "Jan 2026 – Present",
+    period: "Jan 2026 – Dec 2026",
     location: "Remote",
     kind: "Work",
     badge: "YC S25",
     url: "https://cactuscompute.com/",
     bullets: [
-      "Fixed stalled image completions on Metal and CPU. The engine was splitting a 1,043-token prompt into roughly 1,000 chunks instead of nine.",
-      "Fixed two C++ tokenizer bugs that produced literal hex text and misread tokens containing tabs.",
+      "Submitted a fix for stalled image completions on Metal and CPU. The engine was splitting a 1,043-token prompt into roughly 1,000 chunks instead of nine.",
+      "Submitted fixes for two C++ tokenizer bugs that produced literal hex text and misread tokens containing tabs.",
       "Verified the fixes on Apple silicon and documented transcription vocabulary options for Python, Swift, Kotlin and Flutter.",
     ],
   },

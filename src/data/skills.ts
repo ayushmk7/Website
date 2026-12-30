@@ -3,7 +3,7 @@ export const skills = [
     title: 'AI and ML',
     tags: [
       'Agentic systems', 'Computer Vision', 'Edge AI', 'HuggingFace Transformers', 'JAX',
-      'LLMs', 'LoRA/QLoRA fine tuning', 'MCP', 'Mixture of Experts', 'Model optimization',
+      'LLMs', 'LoRA/QLoRA fine tuning', 'MCP', 'Mixture of Experts', 'MLX', 'Model optimization',
       'NLP', 'ONNX Runtime', 'OpenAI APIs', 'PyTorch', 'Quantization', 'RAG',
       'Reinforcement Learning', 'RLHF/DPO', 'scikit-learn', 'TensorFlow', 'Unsloth', 'vLLM',
     ],
@@ -11,17 +11,17 @@ export const skills = [
   {
     title: 'Cybersecurity',
     tags: [
-      'API and web vulnerability analysis', 'AWS IAM and S3 security',
-      'Cryptographic weakness detection', 'CTF authoring', 'Nmap automation',
-      'PCAP forensics', 'Reverse engineering', 'TLS protocol analysis',
+      'API and web vulnerability analysis', 'AWS IAM and S3 security', 'Burp Suite',
+      'Cryptographic weakness detection', 'CTF authoring', 'Ghidra', 'Nmap automation',
+      'PCAP forensics', 'Reverse engineering', 'TLS protocol analysis', 'Wireshark',
       'YARA based malware triage',
     ],
   },
   {
     title: 'Programming Languages',
     tags: [
-      'C', 'C sharp', 'C++', 'CSS', 'Go', 'HTML', 'Jac', 'Java', 'JavaScript', 'PHP',
-      'Python', 'Ruby', 'Rust', 'SQL', 'TypeScript',
+      'Bash', 'C', 'C sharp', 'C++', 'CSS', 'Go', 'HTML', 'Jac', 'Java', 'JavaScript', 'Lua', 'PHP',
+      'Python', 'Ruby', 'Rust', 'SQL', 'Swift', 'TypeScript',
     ],
   },
   {

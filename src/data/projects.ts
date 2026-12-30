@@ -22,7 +22,7 @@ export const projects: Project[] = [
   },
   {
     title: "Internship Tracker",
-    description: "I built this to find Summer 2027 internships that fit my sponsorship needs. It checks job feeds and ATS APIs, tracks applications after I click Apply, and updates statuses from forwarded recruiter emails. It runs on one EC2 Graviton instance and tracks about 1,460 live listings.",
+    description: "I built this to find Summer 2027 internships that fit my sponsorship needs. It checks job lists, a newsletter and 41 company careers sites, tracks applications after I click Apply, and updates statuses from forwarded recruiter emails. It runs on one EC2 Graviton instance and tracks about 1,460 live listings.",
     tags: ["Python", "FastAPI", "PostgreSQL", "React", "Vite", "Amazon Bedrock", "AWS EC2", "CloudFormation", "S3", "Docker", "Caddy", "AgentMail"],
   },
   {
@@ -59,16 +59,34 @@ export const projects: Project[] = [
   },
   {
     title: "Virgule",
-    description: "A native Mac editor for LaTeX, Markdown, and plain text. Markdown gets a full-width Write mode and a rendered Read view; LaTeX builds a PDF locally beside the source.",
+    description: "A native Mac editor for LaTeX, Markdown, Makefiles, and plain text. Markdown gets a full-width Write mode and a rendered Read view; LaTeX builds a PDF locally beside the source.",
     tags: ["Swift", "SwiftUI", "AppKit", "PDFKit", "LaTeX", "Markdown", "Pandoc"],
     website: "https://virgule.ayushmadhav.com/",
     repo: "https://github.com/ayushmk7/Virgule",
   },
   {
+    title: "LibreLean",
+    description: "A local reader for Lean 4 proofs. It pairs each step with its source line, the facts it uses and the goals before and after, and flags missing proofs and extra assumptions. The page works offline.",
+    tags: ["Lean 4", "TypeScript", "Node.js", "HTML", "CSS"],
+    repo: "https://github.com/ayushmk7/LibreLean",
+  },
+  {
     title: "2D to 3D Image Modelling",
-    description: "Reconstructs 3D scenes from photos taken at multiple angles, then renders new viewpoints with NeRF.",
-    tags: ["Python", "AI/ML", "Neural Radiance Fields (NeRF)"],
+    description: "Reconstructs 3D scenes from photos taken at multiple angles, then renders new viewpoints with NeRF. Views held out of training score 23.16 dB PSNR on the synthetic Lego scene and 22.45 dB on real photos.",
+    tags: ["Python", "PyTorch", "Neural Radiance Fields (NeRF)"],
     repo: "https://github.com/ayushmk7/3DModelling.git",
+  },
+  {
+    title: "Apollo EVA Command Classifier",
+    description: "I turned 20,000+ lines of astronaut dialogue from seven Apollo missions into a dataset of voice commands, then fine-tuned DistilBERT to recognize six intents with 97.9% macro F1.",
+    tags: ["Python", "PyTorch", "HuggingFace Transformers", "scikit-learn"],
+    repo: "https://github.com/ayushmk7/NASA_ML_ModelArchitecture",
+  },
+  {
+    title: "Orbit Wars",
+    description: "A Kaggle agent, built with a teammate, for a real-time strategy game about conquering planets. I wrote a simulator that matches the official game tick for tick, then a lookahead search that beat our greedy agent in 10 of 16 local games.",
+    tags: ["Python", "Kaggle", "Game AI", "Simulation", "Search"],
+    repo: "https://github.com/ayushmk7/OrbitWarsKaggle",
   },
   {
     title: "COGnitiveStudy",
@@ -93,6 +111,19 @@ export const projects: Project[] = [
     description: "Classifies SMS spam with PyTorch and runs the model in Unity through Sentis.",
     tags: ["Python", "PyTorch", "Pandas", "scikit-learn"],
     repo: "https://github.com/ayushmk7/SMSClassifier",
+  },
+  {
+    title: "CursorBuddy",
+    description: "A prototype voice companion for VS Code. It streams your request to an AI agent, then runs the matching editor commands and asks before anything high-risk.",
+    tags: ["TypeScript", "Go", "VS Code Extension API", "WebSockets"],
+    website: "https://cursorbuddy.vercel.app",
+    repo: "https://github.com/ayushmk7/CursorBuddy",
+  },
+  {
+    title: "TV-Reconfig",
+    description: "A command-line tool that detects a smart TV, previews the ads and bloat it would remove, and can undo every change. Tested so far against a simulated TV.",
+    tags: ["Python", "ADB", "Android TV", "DNS"],
+    repo: "https://github.com/ayushmk7/TV-reconfig",
   },
   {
     title: "Instagram-CLI",

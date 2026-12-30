@@ -49,7 +49,7 @@ export const hackathons: Hackathon[] = [
     event: "Jaseci Hackathon",
     organizer: "Jaseci, University of Michigan",
     date: "Apr 2026",
-    placement: "2nd Overall",
+    placement: "2nd Place, Agentic AI Track",
     project: "GhostWatch",
     tags: ["Jac", "GitHub", "Security", "Graph Analysis", "Static Analysis"],
     description:
@@ -62,7 +62,7 @@ export const hackathons: Hackathon[] = [
     previewTitle: "Red Bull KTP",
     organizer: "Kappa Theta Pi, University of Michigan",
     date: "Mar 2026",
-    placement: "1st Overall, Education Track",
+    placement: "Winner, Education Track",
     project: "ConceptPilot",
     tags: ["FastAPI", "Next.js", "PostgreSQL", "Alembic", "Anthropic API", "NetworkX"],
     description:

@@ -97,7 +97,7 @@ Ann Arbor, MI {$|$}
 \resumeSubHeadingListStart
 \resumeEducation
   {\href{https://www.engin.umich.edu/}{University of Michigan, College of Engineering}}{Aug 2025 -- Dec 2028}
-  {B.S.E. Computer Science, Minor in Mathematics; GPA 3.60/4.00}{Ann Arbor, MI}
+  {B.S.E. Computer Science, Minor in Mathematics; GPA 3.479/4.00}{Ann Arbor, MI}
 \resumeItemListStart
   \resumeItem{\textbf{Coursework:} Data Structures and Algorithms, Computer Organization, Discrete Mathematics, Linear Algebra}
 \resumeItemListEnd
@@ -113,7 +113,7 @@ Ann Arbor, MI {$|$}
 \resumeItemListStart
   \resumeItem{Built the benchmark suites for Jac's experimental GPU walker compiler, oracle-checking every output on an RTX 3090}
   \resumeItem{Designed a layout benchmark that runs identical PTX under random and access-order node placement, timed in \href{https://developer.nvidia.com/nsight-systems}{Nsight Systems}: up to 1.75$\times$ faster kernels on 256$^3$ matmul across 3 seeds}
-  \resumeItem{Wrote six graph application benchmarks timing the full \texttt{run\_walkers} GPU call: 29--94$\times$ over serial Jac on shared graphs, but only about 2$\times$ when each walker owns its nodes}
+  \resumeItem{Wrote six graph application benchmarks timing the full \texttt{run\_walkers} GPU call: up to 94$\times$ over serial Jac on shared graphs, but only about 2$\times$ when each walker owns its nodes}
   \resumeItem{Built \href{https://github.com/jaseci-labs/Jaseci-Marketing-Agent-Studio}{Marketing Agent Studio} (55 Jac modules) and \href{https://github.com/ayushmk7/NightShift}{NightShift}, a nightly compiler-audit agent that opens PRs}
 \resumeItemListEnd
 
@@ -127,11 +127,11 @@ Ann Arbor, MI {$|$}
 \resumeItemListEnd
 
 \resumeSubheading
-  {\href{https://cactuscompute.com/}{Cactus (YC S25)}}{Jan 2026 -- Present}
+  {\href{https://cactuscompute.com/}{Cactus (YC S25)}}{Jan 2026 -- Dec 2026}
   {Open Source Contributor}{Remote}
 \resumeItemListStart
-  \resumeItem{Fixed image completions hanging on Metal and CPU: a shape bug split a 1,043-token prompt into 1,000 chunks}
-  \resumeItem{Fixed two C++ tokenizer bugs: byte-fallback pieces decoded as literal text, and vocab lines mis-split on tabs}
+  \resumeItem{Submitted a fix for hanging image completions on Metal and CPU: a bug split a 1,043-token prompt into 1,000 chunks}
+  \resumeItem{Submitted fixes for two C++ tokenizer bugs: byte-fallback pieces decoded as literal text, and vocab lines mis-split on tabs}
   \resumeItem{Documented custom vocabulary and boost options for transcription across four SDKs: Python, Swift, Kotlin, Flutter}
 \resumeItemListEnd
 
@@ -152,12 +152,12 @@ Ann Arbor, MI {$|$}
 {\href{https://claws.engin.umich.edu/}{\textbf{NASA SUITS Challenge}} $|$ \emph{AI Lead, team of 6; Python, PyTorch, Unity}}{}
 \resumeItemListStart
 \resumeItem{Led the AI subteam on autonomous lunar EVA navigation to 96.8\% waypoint accuracy, with A*/JPS planning over a 3-layer occupancy grid and 17-ray LiDAR fusion}
-\resumeItem{Trained the obstacle detection models served in real time behind a hot-swappable backend: a temporal ResidualBeamCNN and a BEV cross-attention transformer}
+\resumeItem{Trained the obstacle detection models served in real time behind a hot-swappable backend: a temporal ResidualBeamCNN and a BEV cross-attention transformer; this year's system uses YOLO26n}
 \resumeItem{Built the voice pipeline at 200ms end to end, streaming 16 kHz PCM over WebSocket into faster-whisper}
 \resumeItemListEnd
 
 \resumeProjectHeading
-{\textbf{OSINT Geospatial Intelligence Platform} $|$ \emph{TypeScript, React, CesiumJS, Node.js, WebSocket}}{}
+{\href{https://github.com/ayushmk7/mk-osint}{\textbf{OSINT Geospatial Intelligence Platform}} $|$ \emph{TypeScript, React, CesiumJS, Node.js, WebSocket}}{}
 \resumeItemListStart
 \resumeItem{Onboarded any public data feed as one YAML file with no code changes, parsing JSON, GeoJSON, XML and CSV}
 \resumeItem{Eliminated a 372K-row duplication bug across 31K entities and 780K+ observations with a deterministic observation ID and a unique natural-key index}
@@ -173,6 +173,6 @@ Ann Arbor, MI {$|$}
   \resumeItem{\textbf{GPU:} \href{https://developer.nvidia.com/cuda-toolkit}{CUDA}, \href{https://docs.nvidia.com/cuda/parallel-thread-execution/}{PTX}, \href{https://developer.nvidia.com/nsight-systems}{Nsight Systems}, GPU kernel benchmarking, graph memory layouts, differential testing}
   \resumeItem{\textbf{Machine Learning:} \href{https://pytorch.org}{PyTorch}, \href{https://www.tensorflow.org}{TensorFlow}, \href{https://huggingface.co/docs/transformers}{HuggingFace Transformers}, \href{https://unsloth.ai}{Unsloth}, \href{https://arxiv.org/abs/2305.14314}{LoRA/QLoRA}, \href{https://arxiv.org/abs/2305.18290}{DPO}, \href{https://docs.vllm.ai}{vLLM}, \href{https://onnxruntime.ai}{ONNX Runtime}, \href{https://scikit-learn.org}{scikit-learn}, \href{https://arxiv.org/abs/2005.11401}{RAG}, quantization}
   \resumeItem{\textbf{Backend and Infrastructure:} \href{https://fastapi.tiangolo.com}{FastAPI}, \href{https://flask.palletsprojects.com}{Flask}, \href{https://www.djangoproject.com}{Django}, \href{https://nodejs.org}{Node.js}, \href{https://expressjs.com}{Express}, \href{https://developer.mozilla.org/en-US/docs/Glossary/REST}{REST}, \href{https://grpc.io}{gRPC}, \href{https://graphql.org}{GraphQL}, \href{https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API}{WebSockets}, \href{https://www.rabbitmq.com}{RabbitMQ}, \href{https://www.docker.com}{Docker}, \href{https://kubernetes.io}{Kubernetes}, \href{https://www.kernel.org}{Linux}, \href{https://aws.amazon.com}{Amazon Web Services}, \href{https://www.terraform.io}{Terraform}, \href{https://github.com/features/actions}{GitHub Actions}}
-  \resumeItem{\textbf{Data and Frontend:} \href{https://www.postgresql.org}{PostgreSQL}, \href{https://www.mysql.com}{MySQL}, \href{https://www.mongodb.com}{MongoDB}, \href{https://redis.io}{Redis}, \href{https://www.sqlite.org}{SQLite}, \href{https://pandas.pydata.org}{Pandas}, \href{https://numpy.org}{NumPy}, \href{https://react.dev}{React}, \href{https://nextjs.org}{Next.js}, \href{https://reactnative.dev}{React Native}, \href{https://redux.js.org/redux-toolkit}{Redux Toolkit}, \href{https://cesium.com/platform/cesiumjs/}{CesiumJS}, \href{https://vite.dev}{Vite}, \href{https://flutter.dev}{Flutter}}
+  \resumeItem{\textbf{Data and Frontend:} \href{https://www.postgresql.org}{PostgreSQL}, \href{https://www.mysql.com}{MySQL}, \href{https://www.mongodb.com}{MongoDB}, \href{https://redis.io}{Redis}, \href{https://www.sqlite.org}{SQLite}, \href{https://pandas.pydata.org}{Pandas}, \href{https://numpy.org}{NumPy}, \href{https://react.dev}{React}, \href{https://nextjs.org}{Next.js}, \href{https://reactnative.dev}{React Native}, \href{https://redux-toolkit.js.org}{Redux Toolkit}, \href{https://cesium.com/platform/cesiumjs/}{CesiumJS}, \href{https://vite.dev}{Vite}, \href{https://flutter.dev}{Flutter}}
 \resumeItemListEnd
 \end{document}
