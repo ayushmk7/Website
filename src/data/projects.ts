@@ -58,6 +58,13 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/cf_ai_DomainPortfolioManager",
   },
   {
+    title: "Gridlight",
+    description: "A browser game where you swing, run, climb, swim and ride through all five boroughs of New York, built from the city's open data. Subways, buses and ferries run, and the city loads around you as you move.",
+    tags: ["JavaScript", "three.js", "WebGL 2", "Web Workers", "NYC Open Data"],
+    website: "https://ayushmk7.github.io/Gridlight/",
+    repo: "https://github.com/ayushmk7/Gridlight",
+  },
+  {
     title: "Virgule",
     description: "A native Mac editor for LaTeX, Markdown, Makefiles, and plain text. Markdown gets a full-width Write mode and a rendered Read view; LaTeX builds a PDF locally beside the source.",
     tags: ["Swift", "SwiftUI", "AppKit", "PDFKit", "LaTeX", "Markdown", "Pandoc"],
