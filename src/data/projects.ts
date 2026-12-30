@@ -9,7 +9,7 @@ interface Project {
 export const projects: Project[] = [
   {
     title: "MK-OSINT",
-    description: "I mapped public aircraft, earthquake, radiation, and ISS feeds on a live 3D globe. A YAML-driven service makes new sources easy to add. I also fixed a bug that had created 372,000 duplicate rows and batched marker updates so tens of thousands of points stay interactive.",
+    description: "I mapped 90+ public feeds, from aircraft and ships to earthquakes and radiation, on a live 3D globe. Each source is one YAML file, and scheduled SQL and LLM analyses look for links between them. I also fixed a bug that had created 372,000 duplicate rows and batched marker updates so tens of thousands of points stay interactive.",
     tags: ["TypeScript", "CesiumJS", "React", "Redux Toolkit", "Material UI", "SQLite", "WebSockets", "OpenAPI", "YAML", "GitHub Actions"],
     repo: "https://github.com/ayushmk7/mk-osint",
   },

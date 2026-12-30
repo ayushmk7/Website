@@ -157,9 +157,11 @@ Ann Arbor, MI {$|$}
 \resumeItemListEnd
 
 \resumeProjectHeading
-{\href{https://github.com/ayushmk7/mk-osint}{\textbf{OSINT Geospatial Intelligence Platform}} $|$ \emph{TypeScript, React, CesiumJS, Node.js, WebSocket}}{}
+{\href{https://github.com/ayushmk7/mk-osint}{\textbf{OSINT Geospatial Intelligence Platform}} $|$ \emph{TypeScript, React, CesiumJS, Node.js, SQLite}}{}
 \resumeItemListStart
-\resumeItem{Onboarded any public data feed as one YAML file with no code changes, parsing JSON, GeoJSON, XML and CSV}
+\resumeItem{Ingested 90+ live public feeds, from aircraft and ships to CISA exploit alerts, each added as a single YAML file}
+\resumeItem{Built scheduled SQL and LLM analyses that correlate layers, such as airports within 150 km of a strong earthquake}
+\resumeItem{Locked analysis queries to a read-only SQL gate with a 5s timeout and 500-row cap, so none can alter collected data}
 \resumeItem{Eliminated a 372K-row duplication bug across 31K entities and 780K+ observations with a deterministic observation ID and a unique natural-key index}
 \resumeItem{Kept tens of thousands of live markers interactive on integrated GPUs, batching into one CesiumJS BillboardCollection and streaming delta-only updates}
 \resumeItemListEnd
