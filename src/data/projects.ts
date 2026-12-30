@@ -61,7 +61,6 @@ export const projects: Project[] = [
     title: "Gridlight",
     description: "A browser game where you swing, run, climb, swim and ride through all five boroughs of New York, built from the city's open data. Subways, buses and ferries run, and the city loads around you as you move.",
     tags: ["JavaScript", "three.js", "WebGL 2", "Web Workers", "NYC Open Data"],
-    website: "https://ayushmk7.github.io/Gridlight/",
     repo: "https://github.com/ayushmk7/Gridlight",
   },
   {
