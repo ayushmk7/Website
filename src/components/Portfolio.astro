@@ -147,7 +147,11 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
             <button type="button" class="icon-btn previous" aria-label={`Previous ${noun}`} aria-controls={`${id}-cards`}>
               <Icon name="arrow-left" />
             </button>
-            <span class="range" aria-live="off"></span>
+            <div class="scrub">
+              <div class="scale" role="slider" tabindex="0" aria-label={`${title} position`} aria-controls={`${id}-cards`}
+                aria-valuemin="1" aria-valuemax={cards.length} aria-valuenow="1"></div>
+              <span class="range" aria-live="off"></span>
+            </div>
             <button type="button" class="icon-btn next" aria-label={`Next ${noun}`} aria-controls={`${id}-cards`}>
               <Icon name="arrow-left" />
             </button>
@@ -288,6 +292,21 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   dialog h2 { font-size: 1.5rem; }
   .range { min-width: 120px; text-align: center; min-height: 22px; font-size: 0.875rem; color: var(--mk-muted); font-variant-numeric: tabular-nums; }
   .controls { justify-content: center; gap: 16px; }
+  /* Same ticks as the page ruler, with the range riding along them. */
+  .scrub {
+    --inset: 60px;
+    position: relative; flex: 1; max-width: 36rem; height: 44px; padding-inline: var(--inset);
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent; cursor: grab;
+  }
+  .scrub:active { cursor: grabbing; }
+  .scale { position: relative; height: 100%; }
+  .scale:focus-visible { outline: none; }
+  .scrub:has(:focus-visible) { outline: 3px solid currentColor; }
+  .scrub .range {
+    position: absolute; top: 50%; left: calc(var(--inset) + (100% - 2 * var(--inset)) * var(--at, 0));
+    translate: -50% -50%; min-width: 0; white-space: nowrap; color: var(--mk-fg);
+  }
   .controls button, .close, .card .icon-btn { border: 1px solid var(--mk-line); }
   .next :global(svg) { transform: rotate(180deg); }
   @media (prefers-reduced-motion: no-preference) {
@@ -312,6 +331,7 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
     .track { --columns: 1; --gap: 12px; }
   }
   @media (prefers-reduced-motion: no-preference) { .track { scroll-behavior: smooth; } }
+  .track.scrubbing { scroll-snap-type: none; }
   .card {
     display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always;
     border-radius: var(--mk-outer-radius);
@@ -360,6 +380,8 @@ const trimStop = (text: string) => text.replace(/\.$/, '');
   .bullets { padding-left: 16px; list-style: disc; }
   .bullets li + li { margin-top: 12px; }
   @media (max-width: 480px) {
+    .scrub { --inset: 36px; }
+    .collection .controls { gap: 8px; }
     dialog .heading { gap: 4px; }
     dialog h2 { font-size: 1.125rem; }
     .card .actions { gap: 4px; padding-inline: 4px; }

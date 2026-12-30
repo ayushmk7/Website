@@ -1,3 +1,5 @@
+import { haptic } from './haptic';
+
 const reader = document.querySelector<HTMLDialogElement>('.reader')!;
 const reading = reader.querySelector<HTMLElement>('.reading')!;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +63,17 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   const dialog = collection.querySelector('dialog')!;
   const track = dialog.querySelector<HTMLElement>('.track')!;
   const cards = Array.from(track.querySelectorAll<HTMLElement>('.card'));
-  const range = dialog.querySelector('.range')!;
+  const range = dialog.querySelector<HTMLElement>('.range')!;
+  const scrub = dialog.querySelector<HTMLElement>('.scrub')!;
+  const scale = scrub.querySelector<HTMLElement>('.scale')!;
+  const last = cards.length - 1;
+  const perCard = Math.max(1, Math.round(36 / last));
+  const ticks = Array.from({ length: last * perCard + 1 }, (_, i) => {
+    const tick = document.createElement('i');
+    tick.style.left = `${i / (last * perCard) * 100}%`;
+    return tick;
+  });
+  scale.replaceChildren(...ticks);
   const wrap = (index: number) => (index + cards.length) % cards.length;
   let current: number;
   let first = 0;
@@ -69,11 +81,15 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   let pending = 0;
   let timer: number;
   let scrollTimer: number;
+  let glideFrame = 0;
+  let marked = 0;
+  let drag: { from: number; moved: boolean } | undefined;
+  let pressed: EventTarget | null;
 
   function scheduleSlide() {
     clearTimeout(timer);
     const hovering = matchMedia('(hover: hover)').matches && track.matches(':hover');
-    const paused = reduced.matches || reader.open || document.hidden || hovering || track.matches(':focus-within');
+    const paused = reduced.matches || reader.open || document.hidden || hovering || scrubbing() || track.matches(':focus-within');
     range.setAttribute('aria-live', paused ? 'polite' : 'off');
     if (!dialog.open || paused) return;
     timer = window.setTimeout(() => slide(1), 6500);
@@ -88,6 +104,24 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
     reading.querySelector('.more')!.remove();
     reader.querySelector('.range')!.textContent = `${current + 1} of ${cards.length}`;
     reading.scrollTop = 0;
+  }
+
+  const scrubbing = () => track.classList.contains('scrubbing');
+  const where = () => first + track.scrollLeft / step - 1;
+
+  function mark() {
+    const at = Math.min(last, Math.max(0, where()));
+    const half = range.offsetWidth / 2 + 8;
+    scrub.style.setProperty('--at', String(at / last));
+    ticks.forEach((tick, i) => {
+      // Leave a gap for the range, and raise the ticks on either side of it.
+      const distance = Math.abs(i / perCard - at) / last * scale.clientWidth - half;
+      tick.hidden = distance < 0;
+      tick.style.setProperty('--near', Math.exp(-((distance / 16) ** 2)).toFixed(3));
+    });
+    const nearest = Math.round(at);
+    if (drag?.moved && nearest !== marked) haptic(8);
+    marked = nearest;
   }
 
   // Leave one card before the visible row so either arrow can cross the loop.
@@ -105,6 +139,48 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
     const shown = cardRange(first + 1, Math.min(end, cards.length));
     const wrapped = end > cards.length ? `, ${cardRange(1, end - cards.length)}` : '';
     range.textContent = `${shown}${wrapped} of ${cards.length}`;
+    scale.ariaValueNow = String(first + 1);
+    scale.ariaValueText = range.textContent;
+    mark();
+  }
+
+  // Show any point between two cards while the ruler is dragged.
+  function scrubTo(at: number) {
+    track.classList.add('scrubbing');
+    const base = Math.floor(at);
+    if (base !== first || pending) position(base);
+    track.scrollTo({ left: (1 + at - base) * step, behavior: 'instant' });
+  }
+
+  function stopScrub() {
+    if (!scrubbing()) return;
+    cancelAnimationFrame(glideFrame);
+    const nearest = Math.round(where());
+    track.classList.remove('scrubbing');
+    position(nearest);
+  }
+
+  function glide(to: number) {
+    clearTimeout(timer);
+    cancelAnimationFrame(glideFrame);
+    const from = Math.min(last, Math.max(0, where()));
+    const start = performance.now();
+    const duration = reduced.matches ? 0 : Math.min(600, 180 + 60 * Math.abs(to - from));
+    function frame(now: number) {
+      const progress = duration ? Math.min(1, Math.max(0, now - start) / duration) : 1;
+      scrubTo(from + (to - from) * (1 - (1 - progress) ** 3));
+      if (progress < 1) glideFrame = requestAnimationFrame(frame);
+      else {
+        stopScrub();
+        scheduleSlide();
+      }
+    }
+    frame(start);
+  }
+
+  function pointerCard(event: PointerEvent) {
+    const rect = scale.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)) * last;
   }
 
   function resize() {
@@ -114,6 +190,7 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   }
 
   function slide(direction: number) {
+    stopScrub();
     if (pending) position(first + pending);
     pending = direction;
     track.scrollTo({ left: (1 + direction) * step });
@@ -149,6 +226,34 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   });
 
   bindNavigation(dialog, slide);
+  scrub.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    scrub.setPointerCapture(event.pointerId);
+    drag = { from: event.clientX, moved: false };
+    clearTimeout(timer);
+  });
+  scrub.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    drag.moved ||= Math.abs(event.clientX - drag.from) > 4;
+    if (!drag.moved) return;
+    cancelAnimationFrame(glideFrame);
+    scrubTo(pointerCard(event));
+  });
+  scrub.addEventListener('pointerup', (event) => {
+    if (drag && !drag.moved) glide(Math.round(pointerCard(event)));
+  });
+  scrub.addEventListener('lostpointercapture', () => {
+    if (drag?.moved) glide(Math.round(where()));
+    drag = undefined;
+  });
+  scale.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowUp') slide(1);
+    else if (event.key === 'ArrowDown') slide(-1);
+    else if (event.key === 'Home') glide(0);
+    else if (event.key === 'End') glide(last);
+    else return;
+    event.preventDefault();
+  });
   reduced.addEventListener('change', scheduleSlide);
   document.addEventListener('visibilitychange', scheduleSlide);
   reader.addEventListener('close', () => {
@@ -163,9 +268,10 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   track.addEventListener('pointerdown', () => clearTimeout(timer));
   track.addEventListener('focusout', () => queueMicrotask(scheduleSlide));
   track.addEventListener('scroll', () => {
+    mark();
     clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(() => {
-      if (!dialog.open) return;
+      if (!dialog.open || scrubbing()) return;
       const moved = Math.round(track.scrollLeft / step) - 1;
       if (moved) position(first + moved);
       pending = 0;
@@ -174,13 +280,16 @@ for (const collection of document.querySelectorAll<HTMLElement>('.collection')) 
   new ResizeObserver(resize).observe(track);
 
   dialog.querySelector('.close')!.addEventListener('click', () => dialog.close());
+  // Releasing a drag outside the dialog must not count as a click on the backdrop.
+  dialog.addEventListener('pointerdown', (event) => { pressed = event.target; });
   dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
+    if (event.target !== dialog || pressed !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
         event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
   });
   dialog.addEventListener('close', () => {
+    stopScrub();
     clearTimeout(timer);
     folder.setAttribute('aria-expanded', 'false');
     folder.focus({ preventScroll: true });

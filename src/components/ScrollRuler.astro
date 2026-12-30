@@ -4,6 +4,8 @@
 </div>
 
 <script>
+  import { haptic } from './haptic';
+
   const ruler = document.querySelector<HTMLElement>('.ruler')!;
   const scale = ruler.querySelector<HTMLElement>('.ruler-scale')!;
   const sections = [
@@ -36,20 +38,6 @@
   let idle: number;
   let goal: number | undefined; // Lets quick key presses add up while the page is still moving.
   let drag: { from: number; moved: boolean } | undefined;
-
-  // iOS has no vibration API; toggling a native switch plays the system tick where Safari allows it.
-  let iosSwitch: HTMLLabelElement | undefined;
-  if (!('vibrate' in navigator) && matchMedia('(pointer: coarse)').matches) {
-    iosSwitch = document.createElement('label');
-    iosSwitch.ariaHidden = 'true';
-    iosSwitch.style.display = 'none';
-    iosSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-    document.body.append(iosSwitch);
-  }
-  function haptic(duration: number) {
-    if (iosSwitch) iosSwitch.click();
-    else if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(duration);
-  }
 
   function measure() {
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -182,13 +170,13 @@
     mask: linear-gradient(#000 60%, transparent);
   }
   .ruler-scale { position: relative; height: 36px; }
-  .ruler i {
+  :is(.ruler, .scrub) i {
     position: absolute; top: calc(50% - 4px); width: 1px; height: 8px; margin-left: -.5px;
     background: var(--mk-line); opacity: calc(.55 + var(--near, 0) * .45);
     transform: scaleY(calc(1 + var(--near, 0)));
     transition: transform 140ms cubic-bezier(.16,1,.3,1);
   }
-  .ruler i[hidden] { display: none; }
+  :is(.ruler, .scrub) i[hidden] { display: none; }
   .ruler i.current { background: var(--action); width: 2px; margin-left: -1px; }
   /* Phones have room for one name, which rides along the ticks. */
   .ruler span {
@@ -203,6 +191,6 @@
     .ruler span.current { transform: scale(1.12); }
     .ruler span:hover { color: var(--mk-fg); opacity: 1; }
   }
-  @media (forced-colors: active) { .ruler i { background: CanvasText; } .ruler i.current { background: Highlight; } }
+  @media (forced-colors: active) { :is(.ruler, .scrub) i { background: CanvasText; } .ruler i.current { background: Highlight; } }
   @media print { .ruler { display: none; } }
 </style>
