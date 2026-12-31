@@ -97,7 +97,7 @@ export const articles = [
   {
     title: 'Patch Projects & Recordings',
     subtitle: 'Patch · LinkedIn',
-    description: 'Patch featured CareTether, the wearable Leon, Shay and I built to alert families when an older relative falls',
+    description: 'Patch, an accelerator backed by Stripe and OpenAI, featured CareTether, the wearable Leon, Shay and I built to alert families when an older relative falls',
     website: 'https://www.linkedin.com/posts/joinpatch_patch-projects-recordings-activity-7363878899815981059-NNF4',
   },
   {
