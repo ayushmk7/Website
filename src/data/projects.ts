@@ -38,6 +38,12 @@ export const projects: Project[] = [
     repo: "https://github.com/jaseci-labs/Jac_Model_Experiments",
   },
   {
+    title: "FT Data Generation for Jaseci",
+    description: "I wrote a pipeline in Jac that makes training data for teaching models to turn Python into Jac. An example is kept only if it runs and its output matches the original Python on several test cases.",
+    tags: ["Jac", "Python", "MLX", "LoRA", "Synthetic data"],
+    repo: "https://github.com/marsninja/FTDataGenerationForJaseci",
+  },
+  {
     title: "ML Reads",
     description: "Every day, this site picks five machine learning papers from arXiv and links to their abstracts and PDFs.",
     tags: ["Next.js", "React", "TypeScript", "arXiv", "fast-xml-parser", "ESLint", "Vitest"],
@@ -68,6 +74,7 @@ export const projects: Project[] = [
     title: "Gambit",
     description: "Chess against a bot I wrote in Python, in four pixel art themes. It looks up to four plies deep with alpha-beta search, and you can queue premoves, ask for hints and review past positions.",
     tags: ["Python", "JavaScript", "Alpha-beta search", "HTML", "CSS"],
+    repo: "https://github.com/ayushmk7/Gambit",
   },
   {
     title: "Virgule",
@@ -101,6 +108,12 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/OrbitWarsKaggle",
   },
   {
+    title: "OSINT Starter Kit",
+    description: "A small version of MK-OSINT that I cut down for WolvSec, Michigan's cybersecurity club. It starts with one wildfire feed on a 3D globe, and students add more by asking an AI tool to write a YAML file. Based on Lenin Alevski's DEF CON workshop.",
+    tags: ["TypeScript", "React", "CesiumJS", "Express", "SQLite", "YAML", "GitHub Actions"],
+    repo: "https://github.com/WolvSec/OSINT_Platform-VibeCoding",
+  },
+  {
     title: "WolvCTF 2026 Challenges",
     description: "I wrote 12 challenges for WolvSec's CTF across binary exploitation, web security, cryptography and forensics, with player handouts, solutions and automated health checks for the hosted ones.",
     tags: ["CTF", "Binary exploitation", "Web security", "Cryptography", "Forensics"],
@@ -113,6 +126,18 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/COGnitive",
   },
   {
+    title: "CompVis",
+    description: "Tracks 468 facial landmarks in real time with MediaPipe and OpenCV.",
+    tags: ["Python", "OpenCV", "MediaPipe", "NumPy", "Next.js", "React", "TensorFlow.js"],
+    repo: "https://github.com/ayushmk7/CompVis",
+  },
+  {
+    title: "SMS_Classifier_Ayush",
+    description: "Classifies SMS spam with a small PyTorch network and a public dataset of 5,572 labeled messages.",
+    tags: ["Python", "PyTorch", "Pandas", "scikit-learn"],
+    repo: "https://github.com/ayushmk7/SMSClassifier",
+  },
+  {
     title: "CursorBuddy",
     description: "A prototype voice companion for VS Code. It streams your request to an AI agent, then runs the matching editor commands and asks before anything high-risk.",
     tags: ["TypeScript", "Go", "VS Code Extension API", "WebSockets"],
@@ -123,7 +148,13 @@ export const projects: Project[] = [
     title: "TV-Reconfig",
     description: "A command-line tool that detects a smart TV, previews the ads and bloat it would remove, and can undo every change. Tested so far against a simulated TV.",
     tags: ["Python", "ADB", "Android TV", "DNS"],
-    repo: "https://github.com/ayushmk7/TV-reconfig",
+    repo: "https://github.com/ayushmk7/TV-Reconfig",
+  },
+  {
+    title: "Instagram Unliker",
+    description: "Removes my old Instagram likes, 135 at a time on an hourly schedule. Built on the open source instagrapi library, it picks up where it left off after my laptop sleeps and waits when Instagram limits requests.",
+    tags: ["Python", "instagrapi", "launchd"],
+    repo: "https://github.com/ayushmk7/instagram-unliker",
   },
   {
     title: "ClassicFocus",
@@ -131,6 +162,13 @@ export const projects: Project[] = [
     tags: ["React", "TypeScript", "Vite", "TailwindCSS", "Zustand"],
     website: "https://classicfocus.vercel.app",
     repo: "https://github.com/ayushmk7/ClassicFocus",
+  },
+  {
+    title: "mkrl",
+    description: "An open source URL shortener built with FastAPI and React, designed to scale horizontally.",
+    tags: ["FastAPI", "Python", "React", "TypeScript", "Vite", "Radix UI"],
+    website: "https://mkrl.vercel.app",
+    repo: "https://github.com/ayushmk7/mkrl",
   },
   {
     title: "Portfolio Website",
