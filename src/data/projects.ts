@@ -90,10 +90,10 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/LibreLean",
   },
   {
-    title: "2D to 3D Image Modelling",
+    title: "NeRF",
     description: "Reconstructs 3D scenes from photos taken at multiple angles, then renders new viewpoints with NeRF. Views held out of training score 23.16 dB PSNR on the synthetic Lego scene and 22.45 dB on real photos.",
     tags: ["Python", "PyTorch", "Neural Radiance Fields (NeRF)"],
-    repo: "https://github.com/ayushmk7/3DModelling.git",
+    repo: "https://github.com/ayushmk7/NeRF",
   },
   {
     title: "Apollo EVA Command Classifier",
