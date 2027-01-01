@@ -29,7 +29,13 @@ export const projects: Project[] = [
     title: "Jac ML Studio",
     description: "Train, test, and chat with Jac coding models locally. The MLX training pipeline and Jac web app live in one codebase.",
     tags: ["Jac", "Python", "MLX", "LoRA", "React", "TypeScript", "Vite", "TailwindCSS", "React Router", "React Hook Form", "Zod", "Recharts"],
-    repo: "https://github.com/jaseci-labs/jac_ml_studio",
+    repo: "https://github.com/jaseci-labs/Jac_Model_Studio",
+  },
+  {
+    title: "Jac Model Experiments",
+    description: "I fine-tuned Qwen3-Coder 30B to write Jac on a single 48 GB Mac. On 855 held-out tasks, the best adapter's code compiled and ran 74.7% of the time, up from 10.5% for the base model.",
+    tags: ["Jac", "Python", "MLX", "LoRA", "Qwen3-Coder"],
+    repo: "https://github.com/jaseci-labs/Jac_Model_Experiments",
   },
   {
     title: "ML Reads",
@@ -37,12 +43,6 @@ export const projects: Project[] = [
     tags: ["Next.js", "React", "TypeScript", "arXiv", "fast-xml-parser", "ESLint", "Vitest"],
     website: "https://mlreads.ayushmadhav.com",
     repo: "https://github.com/ayushmk7/MLReads",
-  },
-  {
-    title: "Inferno",
-    description: "A Flask service that queues model inference with RabbitMQ and stores results in MongoDB.",
-    tags: ["Python", "Flask", "TensorFlow", "PyTorch", "Celery", "Redis", "MongoDB", "Kubernetes"],
-    repo: "https://github.com/ayushmk7/Inferno",
   },
   {
     title: "NightShift",
@@ -61,7 +61,13 @@ export const projects: Project[] = [
     title: "Gridlight",
     description: "A browser game where you swing, run, climb, swim and ride through all five boroughs of New York, built from the city's open data. Subways, buses and ferries run, and the city loads around you as you move.",
     tags: ["JavaScript", "three.js", "WebGL 2", "Web Workers", "NYC Open Data"],
+    website: "https://ayushmk7.github.io/Gridlight/",
     repo: "https://github.com/ayushmk7/Gridlight",
+  },
+  {
+    title: "Gambit",
+    description: "Chess against a bot I wrote in Python, in four pixel art themes. It looks up to four plies deep with alpha-beta search, and you can queue premoves, ask for hints and review past positions.",
+    tags: ["Python", "JavaScript", "Alpha-beta search", "HTML", "CSS"],
   },
   {
     title: "Virgule",
@@ -84,7 +90,7 @@ export const projects: Project[] = [
   },
   {
     title: "Apollo EVA Command Classifier",
-    description: "I turned 20,000+ lines of astronaut dialogue from seven Apollo missions into a dataset of voice commands, then fine-tuned DistilBERT to recognize six intents with 97.9% macro F1.",
+    description: "I turned 20,000+ lines of astronaut dialogue from seven Apollo missions into a dataset labeled with six command types, then compared a random forest, a small neural network and a fine-tuned DistilBERT on it.",
     tags: ["Python", "PyTorch", "HuggingFace Transformers", "scikit-learn"],
     repo: "https://github.com/ayushmk7/NASA_ML_ModelArchitecture",
   },
@@ -95,28 +101,16 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/OrbitWarsKaggle",
   },
   {
-    title: "COGnitiveStudy",
-    description: "Records lectures and turns them into notes and summaries you can review later.",
-    tags: ["Hono", "Next.js", "React", "TypeScript", "Drizzle ORM", "LangChain", "OpenAI"],
+    title: "WolvCTF 2026 Challenges",
+    description: "I wrote 12 challenges for WolvSec's CTF across binary exploitation, web security, cryptography and forensics, with player handouts, solutions and automated health checks for the hosted ones.",
+    tags: ["CTF", "Binary exploitation", "Web security", "Cryptography", "Forensics"],
+  },
+  {
+    title: "COGnitive",
+    description: "A study companion with a classic Mac interface. Record or upload a lecture to get a transcript and notes, chat with documents and YouTube videos, and turn any of it into flashcards and quizzes.",
+    tags: ["React", "TypeScript", "Vite", "TailwindCSS", "Node.js", "Express", "OpenAI API", "Whisper"],
     website: "https://cog-nitive.vercel.app",
-  },
-  {
-    title: "CompVis",
-    description: "Tracks 468 facial landmarks in real time with MediaPipe and OpenCV.",
-    tags: ["Python", "OpenCV", "MediaPipe", "NumPy", "Next.js", "React", "TensorFlow.js"],
-    repo: "https://github.com/ayushmk7/FaceDetection",
-  },
-  {
-    title: "Taskpilot",
-    description: "A task manager with a Django REST API and React frontend.",
-    tags: ["Django", "Python", "React", "TypeScript", "Material-UI", "Socket.io", "React Query"],
-    repo: "https://github.com/ayushmk7/TaskPilot",
-  },
-  {
-    title: "SMS_Classifier_Ayush",
-    description: "Classifies SMS spam with PyTorch and runs the model in Unity through Sentis.",
-    tags: ["Python", "PyTorch", "Pandas", "scikit-learn"],
-    repo: "https://github.com/ayushmk7/SMSClassifier",
+    repo: "https://github.com/ayushmk7/COGnitive",
   },
   {
     title: "CursorBuddy",
@@ -132,36 +126,11 @@ export const projects: Project[] = [
     repo: "https://github.com/ayushmk7/TV-reconfig",
   },
   {
-    title: "Instagram-CLI",
-    description: "Read Instagram chats in the terminal without getting pulled into stories or reels.",
-    tags: ["TypeScript", "React", "Ink", "Node.js"],
-    repo: "https://github.com/ayushmk7/CLI_Instagram.git",
-  },
-  {
     title: "ClassicFocus",
     description: "A Pomodoro timer styled after Macintosh System 6 and 7.",
     tags: ["React", "TypeScript", "Vite", "TailwindCSS", "Zustand"],
     website: "https://classicfocus.vercel.app",
     repo: "https://github.com/ayushmk7/ClassicFocus",
-  },
-  {
-    title: "mkrl",
-    description: "An open source URL shortener built with FastAPI and React, designed to scale horizontally.",
-    tags: ["FastAPI", "Python", "React", "TypeScript", "Vite", "Radix UI"],
-    website: "https://mkrl.vercel.app",
-    repo: "https://github.com/ayushmk7/mkrl",
-  },
-  {
-    title: "Photos_Tin",
-    description: "A swipe-based photo organizer for React Native and Expo.",
-    tags: ["React Native", "Expo"],
-    repo: "https://github.com/ayushmk7/Photos_Tin",
-  },
-  {
-    title: "Scrape_for_Sponsor",
-    description: "Collects Ann Arbor restaurant leads for CLAWS club sponsorship outreach.",
-    tags: ["Python", "AgentQL", "Playwright"],
-    repo: "https://github.com/ayushmk7/SponsorScrape",
   },
   {
     title: "Portfolio Website",
